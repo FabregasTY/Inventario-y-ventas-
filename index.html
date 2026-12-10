@@ -643,7 +643,7 @@
     function guardarCambiosManual() {
       guardarEstado();
       renderizarTodo();
-      mostrarToast('✅ Todos tus productos, ventas y cambios han sido guardados');
+      mostrarToast('Todos tus productos, ventas y cambios han sido guardados');
     }
 
     // =========================================================================
@@ -733,7 +733,6 @@
       const aporte2 = Math.max(0, Number(state.aporte2) || 0);
       const sumaAportes = round2(aporte1 + aporte2);
 
-      // Totales del inventario
       let catUnidades = 0;
       let catTotalCompra = 0;
       let catTotalVenta = 0;
@@ -746,7 +745,6 @@
 
       const costoPromedio = unidadesTotal > 0 ? round2(costoTotal / unidadesTotal) : 0;
 
-      // Ventas registradas
       let totalRecaudado = 0;
       let cobradoS1 = 0;
       let cobradoS2 = 0;
@@ -771,19 +769,16 @@
       const gananciaNetaLote = round2(totalRecaudado - costoTotal);
       const gananciaSobreVendido = round2(totalRecaudado - costoVendidoTotal);
 
-      // Equidad 50/50 considerando aportes
       const mitadAportes = round2(sumaAportes / 2);
-      const diferencialS1 = round2(aporte1 - mitadAportes); // positivo si S1 aportó más
+      const diferencialS1 = round2(aporte1 - mitadAportes);
       const mitadVentas = round2(totalRecaudado / 2);
 
       const correspondeS1 = round2(mitadVentas + diferencialS1);
       const correspondeS2 = round2(mitadVentas - diferencialS1);
 
-      // Efectivo en mano de cada socio (caja común se asume dividida 50/50)
       const enManoS1 = round2(cobradoS1 + cobradoComun / 2);
       const enManoS2 = round2(cobradoS2 + cobradoComun / 2);
 
-      // Saldo de caja: positivo = S2 debe transferir a S1; negativo = S1 debe transferir a S2
       const saldoCajaS1 = round2(correspondeS1 - enManoS1);
 
       const netoFinalS1 = round2(correspondeS1 - aporte1);
@@ -875,7 +870,6 @@
       const s1 = state.socio1.trim() || 'Socio 1';
       const s2 = state.socio2.trim() || 'Socio 2';
 
-      // Etiquetas dinámicas de socios
       document.getElementById('lbl-aporte-s1').textContent = `Aporte ${s1} (S/)`;
       document.getElementById('lbl-aporte-s2').textContent = `Aporte ${s2} (S/)`;
 
@@ -890,10 +884,8 @@
         selCobrador.value = prevCobrador;
       }
 
-      // Badge de pestaña inventario
       document.getElementById('badge-tab-productos').textContent = calc.catUnidades;
 
-      // Banner sincronización inventario en pestaña ventas
       const boxSync = document.getElementById('box-sync-catalogo');
       if (state.productos.length > 0) {
         boxSync.classList.remove('hidden');
@@ -903,7 +895,6 @@
         boxSync.classList.add('hidden');
       }
 
-      // Selector de productos del inventario en ventas
       const boxSelectorCat = document.getElementById('box-selector-catalogo');
       const selProdVenta = document.getElementById('venta-select-producto');
       if (state.productos.length > 0) {
@@ -924,7 +915,6 @@
         boxSelectorCat.classList.add('hidden');
       }
 
-      // Cuadre de suma aportada vs costo total
       const alertaCuadre = document.getElementById('alerta-cuadre-compra');
       const difCompra = round2(calc.sumaAportes - calc.costoTotal);
       document.getElementById('txt-suma-aportes').textContent = formatPEN(calc.sumaAportes);
@@ -936,7 +926,6 @@
         alertaCuadre.firstElementChild.textContent = `Diferencia vs costo (${formatPENConSigno(difCompra)}):`;
       }
 
-      // KPIs Superiores
       document.getElementById('kpi-costo-venta').textContent = formatPEN(calc.costoTotal);
       document.getElementById('kpi-unidades-detalle').textContent =
         `${calc.unidadesTotal} unidades • Costo prom: ${formatPEN(calc.costoPromedio)}`;
@@ -968,7 +957,6 @@
         document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s2} (aportó más en la compra)`;
       }
 
-      // Banner estado de aportes
       const bannerAccion = document.getElementById('banner-accion-directa');
       const textoAccion = document.getElementById('texto-accion-directa');
       if (absDif < 0.01) {
@@ -980,7 +968,6 @@
         textoAccion.innerHTML = `<strong>Ajuste automático activo:</strong> ${escapeHTML(quienAportoMas)} aportó <strong>${formatPEN(absDif)}</strong> más de su 50% en la compra, por lo que recuperará esa diferencia primero en el reparto de ventas.`;
       }
 
-      // Tarjetas comparativas de socios
       document.getElementById('card-s1-nombre').textContent = s1;
       document.getElementById('card-s2-nombre').textContent = s2;
       document.getElementById('card-s1-aporte').textContent = formatPEN(calc.aporte1);
@@ -997,7 +984,6 @@
       document.getElementById('card-s1-tag').textContent = absDif < 0.01 ? '50% limpio' : (calc.diferencialS1 > 0 ? `+${formatPEN(absDif)} ajuste` : `-${formatPEN(absDif)} ajuste`);
       document.getElementById('card-s2-tag').textContent = absDif < 0.01 ? '50% limpio' : (calc.diferencialS1 < 0 ? `+${formatPEN(absDif)} ajuste` : `-${formatPEN(absDif)} ajuste`);
 
-      // Liquidación de caja actual
       const txtCaja = document.getElementById('txt-liquidacion-caja');
       if (calc.totalRecaudado <= 0 && absDif < 0.01) {
         txtCaja.innerHTML = 'Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.';
@@ -1009,14 +995,12 @@
         txtCaja.innerHTML = `<span class="text-amber-300 font-bold">${escapeHTML(s1)}</span> debe transferir <span class="text-emerald-400 font-extrabold text-base">${formatPEN(Math.abs(calc.saldoCajaS1))}</span> a <span class="text-white font-bold">${escapeHTML(s2)}</span> para igualar la caja.`;
       }
 
-      // Prueba de equidad
       document.getElementById('txt-prueba-equidad').innerHTML = `
         <div class="flex justify-between"><span>Resultado neto ${escapeHTML(s1)}:</span><strong>${formatPENConSigno(calc.netoFinalS1)}</strong></div>
         <div class="flex justify-between"><span>Resultado neto ${escapeHTML(s2)}:</span><strong>${formatPENConSigno(calc.netoFinalS2)}</strong></div>
         <div class="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/80">Ambos obtienen exactamente la misma ganancia o recuperación neta.</div>
       `;
 
-      // Stock en ventas
       document.getElementById('badge-stock-ventas').textContent =
         `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
 
