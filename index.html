@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Lote y Ventas 50/50</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes fadeInSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-enter {
+      animation: fadeInSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Barra superior (se desplaza con el scroll para no tapar el contenido) -->
+  <header class="bg-white border-b border-slate-200 relative z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Control de Lote y Ventas 50/50</h1>
+          <p class="text-xs text-slate-500">Inventario (valor de compra y venta), ventas y reparto 50/50 • Moneda: Soles (S/)</p>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="copiarResumenWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Copiar resumen WhatsApp</span>
+        </button>
+        <button type="button" onclick="exportarCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Exportar CSV</span>
+        </button>
+        <div class="relative inline-block">
+          <button type="button" onclick="toggleMenuReset()" id="btn-menu-reset" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Reiniciar</span>
+          </button>
+          <div id="menu-reset" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-40">
+            <button type="button" onclick="cargarEjemploInicial(); toggleMenuReset()" class="w-full text-left px-3 py-2.5 text-xs rounded-xl hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-medium flex items-center gap-2 cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+              <div>
+                <div>Cargar lote base (8 perfumes)</div>
+                <div class="text-[11px] text-slate-400 font-normal">S/ 783 total, S/ 391.50 c/u, 50/50 limpio</div>
+              </div>
+            </button>
+            <button type="button" onclick="limpiarNuevoLote(); toggleMenuReset()" class="w-full text-left px-3 py-2.5 text-xs rounded-xl hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-medium flex items-center gap-2 mt-1 cursor-pointer">
+              <i data-lucide="file-plus" class="w-4 h-4 text-rose-500"></i>
+              <div>
+                <div>Empezar nuevo lote en blanco</div>
+                <div class="text-[11px] text-slate-400 font-normal">Borra inventario, ventas y reinicia a S/ 0</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Navegación por pestañas -->
+    <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
+      <button type="button" id="tab-btn-ventas" onclick="cambiarPestana('ventas')"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Ventas y Liquidación 50/50</span>
+      </button>
+      <button type="button" id="tab-btn-productos" onclick="cambiarPestana('productos')"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+        <i data-lucide="boxes" class="w-4 h-4"></i>
+        <span>Inventario (Valor Compra y Venta)</span>
+        <span id="badge-tab-productos" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
+      </button>
+    </div>
+
+    <!-- Tarjetas superiores de métricas clave -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Tarjeta 1: Inversión del Lote -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Inversión del Lote</span>
+          <span class="p-2 rounded-xl bg-slate-100 text-slate-700">
+            <i data-lucide="package" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-costo-venta" class="text-2xl font-extrabold text-slate-900 tabular-nums">S/ 783.00</span>
+        </div>
+        <p id="kpi-unidades-detalle" class="mt-1 text-xs text-slate-500 tabular-nums">
+          8 unidades • Costo prom: S/ 97.88
+        </p>
+      </div>
+
+      <!-- Tarjeta 2: Total Recaudado -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Recaudado</span>
+          <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+            <i data-lucide="banknote" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-recaudado" class="text-2xl font-extrabold text-emerald-700 tabular-nums">S/ 0.00</span>
+        </div>
+        <p id="kpi-avance-ventas" class="mt-1 text-xs text-slate-500 tabular-nums">
+          0 de 8 unidades vendidas (quedan 8)
+        </p>
+      </div>
+
+      <!-- Tarjeta 3: Balance / Ganancia del Lote -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Balance del Lote</span>
+          <span class="p-2 rounded-xl bg-blue-50 text-blue-600">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-ganancia-lote" class="text-2xl font-extrabold text-slate-900 tabular-nums">-S/ 783.00</span>
+        </div>
+        <p id="kpi-estado-lote" class="mt-1 text-xs text-slate-500">
+          Falta recuperar S/ 783.00 del capital
+        </p>
+      </div>
+
+      <!-- Tarjeta 4: Diferencia de Aporte -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Diferencia de Aporte</span>
+          <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="kpi-ajuste-neto" class="text-2xl font-extrabold text-slate-900 tabular-nums">S/ 0.00</span>
+        </div>
+        <p id="kpi-ajuste-detalle" class="mt-1 text-xs text-slate-500">
+          Aportes nivelados al 50/50 exacto
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: VENTAS Y LIQUIDACIÓN 50/50 -->
+    <!-- ===================================================================== -->
+    <div id="vista-ventas" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMNA IZQUIERDA (5 cols en desktop): Configuración del Lote -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">1. Configuración del Lote de Compra</h2>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">50% / 50%</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Nombres de los socios -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Socio 1</label>
+                <input type="text" id="input-socio1" oninput="actualizarConfig()" placeholder="Tú"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Socio 2</label>
+                <input type="text" id="input-socio2" oninput="actualizarConfig()" placeholder="Socio"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Costo total y Cantidad total -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Costo Total Compra (S/)</label>
+                <input type="number" step="0.01" min="0" id="input-costo-total" oninput="actualizarConfig()"
+                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Unidades Compradas</label>
+                <input type="number" step="1" min="1" id="input-unidades-total" oninput="actualizarConfig()"
+                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Sincronización rápida con inventario -->
+            <div id="box-sync-catalogo" class="hidden rounded-xl p-3 bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-2">
+              <div class="text-xs text-blue-900">
+                <span class="font-semibold">Inventario:</span> <span id="txt-resumen-catalogo">0 unid. • S/ 0.00</span>
+              </div>
+              <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shrink-0 transition cursor-pointer">
+                Usar valor compra
+              </button>
+            </div>
+
+            <!-- Aportes reales pagados al proveedor -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-700">Dinero puesto en la compra (S/)</label>
+                <button type="button" onclick="igualarAportesMitad()" class="text-[11px] font-medium text-emerald-700 hover:text-emerald-800 underline cursor-pointer">
+                  Dividir 50/50 exacto
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label id="lbl-aporte-s1" class="block text-[11px] text-slate-500 mb-1">Aporte Tú (S/)</label>
+                  <input type="number" step="0.01" min="0" id="input-aporte1" oninput="actualizarConfig()"
+                    class="w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                </div>
+                <div>
+                  <label id="lbl-aporte-s2" class="block text-[11px] text-slate-500 mb-1">Aporte Socio (S/)</label>
+                  <input type="number" step="0.01" min="0" id="input-aporte2" oninput="actualizarConfig()"
+                    class="w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                </div>
+              </div>
+              <div id="alerta-cuadre-compra" class="mt-2 text-xs rounded-xl px-3 py-2 bg-slate-50 text-slate-600 flex items-center justify-between tabular-nums">
+                <span>Suma aportada:</span>
+                <span id="txt-suma-aportes" class="font-bold">S/ 783.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA (7 cols en desktop): Liquidación y Ventas -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- 2. Liquidación y Reparto Equitativo en Tiempo Real -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-300"></i>
+              <h2 class="font-bold text-sm sm:text-base">2. Liquidación y Reparto Equitativo (En Vivo)</h2>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-800 text-emerald-100 border border-emerald-700">
+              Reparto 50/50
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Aviso de estado de aportes -->
+            <div id="banner-accion-directa" class="rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm flex items-start gap-3">
+              <i data-lucide="info" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div id="texto-accion-directa"></div>
+            </div>
+
+            <!-- Comparativa lado a lado de ambos socios -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Tarjeta Socio 1 -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                  <div>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Socio 1</span>
+                    <h3 id="card-s1-nombre" class="text-base font-bold text-slate-900">Tú</h3>
+                  </div>
+                  <span id="card-s1-tag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">
+                    50% limpio
+                  </span>
+                </div>
+
+                <div class="space-y-1.5 text-xs tabular-nums">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Dinero aportado en compra:</span>
+                    <span id="card-s1-aporte" class="font-semibold text-slate-800">S/ 391.50</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>50% de ventas recaudadas:</span>
+                    <span id="card-s1-mitad-ventas" class="font-semibold text-slate-800">S/ 0.00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Ajuste por diferencia de aporte:</span>
+                    <span id="card-s1-ajuste" class="font-semibold text-slate-700">S/ 0.00</span>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-bold text-slate-900">
+                    <span>Debe recibir de ventas:</span>
+                    <span id="card-s1-corresponde" class="text-emerald-700 text-base">S/ 0.00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500 pt-1">
+                    <span>Efectivo cobrado en su poder:</span>
+                    <span id="card-s1-cobrado" class="font-medium text-slate-700">S/ 0.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tarjeta Socio 2 -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                  <div>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Socio 2</span>
+                    <h3 id="card-s2-nombre" class="text-base font-bold text-slate-900">Socio</h3>
+                  </div>
+                  <span id="card-s2-tag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">
+                    50% limpio
+                  </span>
+                </div>
+
+                <div class="space-y-1.5 text-xs tabular-nums">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Dinero aportado en compra:</span>
+                    <span id="card-s2-aporte" class="font-semibold text-slate-800">S/ 391.50</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>50% de ventas recaudadas:</span>
+                    <span id="card-s2-mitad-ventas" class="font-semibold text-slate-800">S/ 0.00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Ajuste por diferencia de aporte:</span>
+                    <span id="card-s2-ajuste" class="font-semibold text-slate-700">S/ 0.00</span>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-bold text-slate-900">
+                    <span>Debe recibir de ventas:</span>
+                    <span id="card-s2-corresponde" class="text-emerald-700 text-base">S/ 0.00</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500 pt-1">
+                    <span>Efectivo cobrado en su poder:</span>
+                    <span id="card-s2-cobrado" class="font-medium text-slate-700">S/ 0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Caja de Cuadre de Efectivo y Verificación de Equidad -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div class="rounded-xl bg-slate-900 text-white p-4 flex flex-col justify-between">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Liquidación de Caja Actual</span>
+                </div>
+                <p id="txt-liquidacion-caja" class="mt-2 text-xs sm:text-sm text-slate-100 leading-relaxed">
+                  Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col justify-between">
+                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                  <span>Prueba de Equidad (50/50 Exacto)</span>
+                </div>
+                <div id="txt-prueba-equidad" class="mt-2 text-xs text-emerald-950 space-y-1 tabular-nums"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Registro de Ventas de los Artículos del Lote -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">3. Registro de Ventas del Lote</h2>
+            </div>
+            <span id="badge-stock-ventas" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 tabular-nums">
+              Disponibles: 8 de 8
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Formulario para agregar o editar venta -->
+            <form id="form-venta" onsubmit="guardarVenta(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="titulo-form-venta" class="text-xs font-bold uppercase tracking-wider text-slate-600">Registrar nueva venta</span>
+                <button type="button" id="btn-cancelar-edicion" onclick="cancelarEdicionVenta()" class="hidden text-xs font-medium text-rose-600 hover:underline cursor-pointer">
+                  Cancelar edición
+                </button>
+              </div>
+
+              <!-- Selector rápido desde el inventario -->
+              <div id="box-selector-catalogo" class="hidden">
+                <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Seleccionar producto del inventario (autocompleta valor de compra y venta)</label>
+                <select id="venta-select-producto" onchange="seleccionarProductoEnVenta()"
+                  class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-emerald-300 bg-emerald-50/50 text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                  <option value="">-- Elegir un producto del inventario o escribir abajo --</option>
+                </select>
+              </div>
+
+              <input type="hidden" id="venta-edit-id" value="" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-5">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Perfume / Producto vendido *</label>
+                  <input type="text" id="venta-nombre" required placeholder="Ej. Perfume Bleu 100ml"
+                    class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Valor Venta (S/) *</label>
+                  <input type="number" step="0.01" min="0.01" id="venta-precio" required placeholder="140.00"
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-bold tabular-nums rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">¿Quién cobró el dinero?</label>
+                  <select id="venta-cobrador"
+                    class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <option value="socio1">Tú (Socio 1)</option>
+                    <option value="socio2">Socio (Socio 2)</option>
+                    <option value="comun">Caja común (50/50)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Valor compra unidad (S/)</label>
+                  <input type="number" step="0.01" min="0" id="venta-costo-ref" placeholder="97.88"
+                    class="w-full px-3 py-2 text-xs sm:text-sm tabular-nums rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fecha / Nota (opcional)</label>
+                  <input type="text" id="venta-nota" placeholder="Ej. Hoy - Yape"
+                    class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+                </div>
+
+                <div class="sm:col-span-4">
+                  <button type="submit" id="btn-submit-venta" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Agregar Venta</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Tabla de ventas -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3.5">#</th>
+                    <th class="py-3 px-3.5">Producto</th>
+                    <th class="py-3 px-3.5">Cobró</th>
+                    <th class="py-3 px-3.5 text-right">Venta</th>
+                    <th class="py-3 px-3.5 text-right hidden sm:table-cell">Ganancia</th>
+                    <th class="py-3 px-3.5 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-ventas-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                <tfoot id="tabla-ventas-foot" class="bg-slate-50 border-t border-slate-200 font-bold text-xs sm:text-sm tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: INVENTARIO DE PRODUCTOS (VALOR DE COMPRA Y VALOR DE VENTA) -->
+    <!-- ===================================================================== -->
+    <div id="vista-productos" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Formulario para agregar o editar producto en el inventario -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i>
+              <h2 id="titulo-form-producto" class="font-bold text-slate-800 text-sm sm:text-base">Agregar al Inventario</h2>
+            </div>
+            <button type="button" id="btn-cancelar-edicion-prod" onclick="cancelarEdicionProducto()" class="hidden text-xs font-medium text-rose-600 hover:underline cursor-pointer">
+              Cancelar
+            </button>
+          </div>
+
+          <form id="form-producto" onsubmit="guardarProducto(event)" class="p-5 space-y-4">
+            <input type="hidden" id="prod-edit-id" value="" />
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Producto *</label>
+              <input type="text" id="prod-nombre" required placeholder="Ej. Perfume Lattafa Khamrah 100ml"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Valor de Compra (S/) *</label>
+                <input type="number" step="0.01" min="0" id="prod-compra" required placeholder="95.00"
+                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Valor de Venta (S/) *</label>
+                <input type="number" step="0.01" min="0" id="prod-venta" required placeholder="150.00"
+                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad de unidades *</label>
+              <input type="number" step="1" min="1" id="prod-cantidad" value="1" required
+                class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <button type="submit" id="btn-submit-producto" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Agregar al Inventario</span>
+            </button>
+
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Registra aquí cada producto con su <strong>valor de compra</strong> y su <strong>valor de venta</strong>. Luego puedes aplicar el costo total al lote o venderlos en un clic.
+            </p>
+          </form>
+        </div>
+
+        <!-- Tabla de inventario de productos -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Inventario de Productos (Compra vs. Venta)</h2>
+            </div>
+            <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Aplicar valor de compra al lote</span>
+            </button>
+          </div>
+
+          <div class="p-5">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-3.5">Producto</th>
+                    <th class="py-3 px-3.5 text-center">Cant.</th>
+                    <th class="py-3 px-3.5 text-right">Valor Compra</th>
+                    <th class="py-3 px-3.5 text-right">Valor Venta</th>
+                    <th class="py-3 px-3.5 text-right">Ganancia Unit.</th>
+                    <th class="py-3 px-3.5 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-productos-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                <tfoot id="tabla-productos-foot" class="bg-slate-50 border-t border-slate-200 font-bold text-xs sm:text-sm tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Los datos se guardan automáticamente en este navegador (LocalStorage).</div>
+      <div class="tabular-nums">Moneda: Soles Peruanos (S/) • Cálculo exacto al céntimo</div>
+    </div>
+  </footer>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y DATOS POR DEFECTO
+    // =========================================================================
+    const STORAGE_KEY = 'control_lote_perfumes_5050_v3';
+
+    function getDefaultState() {
+      return {
+        socio1: 'Tú',
+        socio2: 'Socio',
+        costoTotal: 783.00,
+        unidadesTotal: 8,
+        aporte1: 391.50,
+        aporte2: 391.50,
+        productos: [],
+        ventas: []
+      };
+    }
+
+    let state = cargarEstado();
+    let pestanaActiva = 'ventas';
+
+    // =========================================================================
+    // PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function cargarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+          ventas: Array.isArray(parsed.ventas) ? parsed.ventas : []
+        };
+      } catch (e) {
+        console.error('Error al cargar estado:', e);
+        return getDefaultState();
+      }
+    }
+
+    function guardarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error al guardar estado:', e);
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN POR PESTAÑAS
+    // =========================================================================
+    function cambiarPestana(tab) {
+      pestanaActiva = tab;
+      const vistaVentas = document.getElementById('vista-ventas');
+      const vistaProductos = document.getElementById('vista-productos');
+      const btnVentas = document.getElementById('tab-btn-ventas');
+      const btnProductos = document.getElementById('tab-btn-productos');
+
+      if (tab === 'ventas') {
+        vistaVentas.classList.remove('hidden');
+        vistaProductos.classList.add('hidden');
+        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+      } else {
+        vistaVentas.classList.add('hidden');
+        vistaProductos.classList.remove('hidden');
+        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y NOTIFICACIONES
+    // =========================================================================
+    function round2(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatPEN(num) {
+      const n = Number(num) || 0;
+      return 'S/ ' + n.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatPENConSigno(num) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n).toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (n > 0.004) return '+S/ ' + abs;
+      if (n < -0.004) return '-S/ ' + abs;
+      return 'S/ 0.00';
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function mostrarToast(mensaje, tipo = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorClasses = tipo === 'error'
+        ? 'bg-rose-900 text-white border-rose-700'
+        : 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `toast-enter px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 ${colorClasses}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${tipo === 'error' ? 'bg-rose-400' : 'bg-emerald-400'} shrink-0"></span>
+        <span>${escapeHTML(mensaje)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO FINANCIERO 50/50
+    // =========================================================================
+    function calcularLiquidacion() {
+      const costoTotal = Math.max(0, Number(state.costoTotal) || 0);
+      const unidadesTotal = Math.max(1, Math.floor(Number(state.unidadesTotal) || 1));
+      const aporte1 = Math.max(0, Number(state.aporte1) || 0);
+      const aporte2 = Math.max(0, Number(state.aporte2) || 0);
+
+      const costoPromedio = unidadesTotal > 0 ? round2(costoTotal / unidadesTotal) : 0;
+      const diferencialS1 = round2((aporte1 - aporte2) / 2);
+
+      const unidadesVendidas = state.ventas.length;
+      const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
+      const totalRecaudado = round2(
+        state.ventas.reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
+      );
+      const gananciaNetaLote = round2(totalRecaudado - costoTotal);
+
+      const cobradoS1 = round2(
+        state.ventas
+          .filter(v => v.cobrador === 'socio1')
+          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
+      );
+      const cobradoS2 = round2(
+        state.ventas
+          .filter(v => v.cobrador === 'socio2')
+          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
+      );
+      const cobradoComun = round2(
+        state.ventas
+          .filter(v => v.cobrador === 'comun')
+          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
+      );
+
+      const mitadVentas = round2(totalRecaudado / 2);
+      const correspondeS1 = round2(mitadVentas + diferencialS1);
+      const correspondeS2 = round2(mitadVentas - diferencialS1);
+      const ajusteAplicadoS1 = diferencialS1;
+      const ajusteAplicadoS2 = round2(-diferencialS1);
+
+      const enManoS1 = round2(cobradoS1 + cobradoComun / 2);
+      const enManoS2 = round2(cobradoS2 + cobradoComun / 2);
+      const saldoCajaS1 = round2(correspondeS1 - enManoS1);
+
+      const catUnidades = state.productos.reduce((acc, p) => acc + (Math.max(1, parseInt(p.cantidad, 10) || 1)), 0);
+      const catTotalCompra = round2(state.productos.reduce((acc, p) => acc + ((Number(p.compra) || 0) * (Math.max(1, parseInt(p.cantidad, 10) || 1))), 0));
+      const catTotalVenta = round2(state.productos.reduce((acc, p) => acc + ((Number(p.venta) || 0) * (Math.max(1, parseInt(p.cantidad, 10) || 1))), 0));
+
+      return {
+        costoTotal,
+        unidadesTotal,
+        aporte1,
+        aporte2,
+        costoPromedio,
+        diferencialS1,
+        unidadesVendidas,
+        unidadesRestantes,
+        totalRecaudado,
+        gananciaNetaLote,
+        cobradoS1,
+        cobradoS2,
+        cobradoComun,
+        mitadVentas,
+        correspondeS1,
+        correspondeS2,
+        ajusteAplicadoS1,
+        ajusteAplicadoS2,
+        enManoS1,
+        enManoS2,
+        saldoCajaS1,
+        catUnidades,
+        catTotalCompra,
+        catTotalVenta
+      };
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================================
+    function renderizarTodo() {
+      const calc = calcularLiquidacion();
+      const s1 = state.socio1.trim() || 'Socio 1';
+      const s2 = state.socio2.trim() || 'Socio 2';
+
+      document.getElementById('badge-tab-productos').textContent = calc.catUnidades;
+
+      document.getElementById('lbl-aporte-s1').textContent = `Aporte ${s1} (S/)`;
+      document.getElementById('lbl-aporte-s2').textContent = `Aporte ${s2} (S/)`;
+      document.getElementById('card-s1-nombre').textContent = s1;
+      document.getElementById('card-s2-nombre').textContent = s2;
+
+      const selCobrador = document.getElementById('venta-cobrador');
+      const valCobrador = selCobrador.value;
+      selCobrador.innerHTML = `
+        <option value="socio1">${escapeHTML(s1)} (Socio 1)</option>
+        <option value="socio2">${escapeHTML(s2)} (Socio 2)</option>
+        <option value="comun">Caja común (50/50)</option>
+      `;
+      if (valCobrador) selCobrador.value = valCobrador;
+
+      const inputCostoRef = document.getElementById('venta-costo-ref');
+      inputCostoRef.placeholder = calc.costoPromedio > 0
+        ? calc.costoPromedio.toFixed(2)
+        : '0.00';
+
+      // Sincronización con inventario
+      const boxSync = document.getElementById('box-sync-catalogo');
+      if (state.productos.length > 0) {
+        boxSync.classList.remove('hidden');
+        document.getElementById('txt-resumen-catalogo').textContent =
+          `${calc.catUnidades} unid. • Compra: ${formatPEN(calc.catTotalCompra)}`;
+      } else {
+        boxSync.classList.add('hidden');
+      }
+
+      // Selector de productos del inventario en ventas
+      const boxSelectorCat = document.getElementById('box-selector-catalogo');
+      const selProdVenta = document.getElementById('venta-select-producto');
+      if (state.productos.length > 0) {
+        boxSelectorCat.classList.remove('hidden');
+        selProdVenta.innerHTML = `<option value="">-- Elegir producto del inventario (autocompleta valores) --</option>` +
+          state.productos.map(p => `
+            <option value="${p.id}">
+              ${escapeHTML(p.nombre)} (Compra: ${formatPEN(p.compra)} | Venta: ${formatPEN(p.venta)})
+            </option>
+          `).join('');
+      } else {
+        boxSelectorCat.classList.add('hidden');
+      }
+
+      // Validar suma de aportes vs costo total
+      const sumaAportes = round2(calc.aporte1 + calc.aporte2);
+      const diffCompra = round2(sumaAportes - calc.costoTotal);
+      const alertaCuadre = document.getElementById('alerta-cuadre-compra');
+      const txtSuma = document.getElementById('txt-suma-aportes');
+      txtSuma.textContent = formatPEN(sumaAportes);
+
+      if (Math.abs(diffCompra) < 0.01) {
+        alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between tabular-nums';
+        alertaCuadre.firstElementChild.textContent = 'Suma aportada (cuadra exacto):';
+      } else {
+        alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-between tabular-nums';
+        alertaCuadre.firstElementChild.textContent = diffCompra > 0
+          ? `Suma aportada (+${formatPEN(diffCompra)} sobre costo):`
+          : `Suma aportada (faltan ${formatPEN(Math.abs(diffCompra))}):`;
+      }
+
+      // KPIs Superiores
+      document.getElementById('kpi-costo-venta').textContent = formatPEN(calc.costoTotal);
+      document.getElementById('kpi-unidades-detalle').textContent =
+        `${calc.unidadesTotal} unidades • Costo prom: ${formatPEN(calc.costoPromedio)}`;
+
+      document.getElementById('kpi-recaudado').textContent = formatPEN(calc.totalRecaudado);
+      document.getElementById('kpi-avance-ventas').textContent =
+        `${calc.unidadesVendidas} de ${calc.unidadesTotal} unidades vendidas (quedan ${calc.unidadesRestantes})`;
+
+      const kpiGanancia = document.getElementById('kpi-ganancia-lote');
+      kpiGanancia.textContent = formatPENConSigno(calc.gananciaNetaLote);
+      kpiGanancia.className = `text-2xl font-extrabold tabular-nums ${calc.gananciaNetaLote >= 0 ? 'text-emerald-700' : 'text-slate-900'}`;
+
+      const kpiEstadoLote = document.getElementById('kpi-estado-lote');
+      if (calc.gananciaNetaLote >= 0) {
+        kpiEstadoLote.textContent = `Ganancia neta: ${formatPEN(calc.gananciaNetaLote / 2)} para cada socio`;
+      } else {
+        kpiEstadoLote.textContent = `Falta recuperar ${formatPEN(Math.abs(calc.gananciaNetaLote))} del capital`;
+      }
+
+      // KPI Diferencia de Aporte
+      const absDif = Math.abs(calc.diferencialS1);
+      const kpiAjuste = document.getElementById('kpi-ajuste-neto');
+      kpiAjuste.textContent = formatPEN(absDif);
+      kpiAjuste.className = `text-2xl font-extrabold tabular-nums ${absDif < 0.01 ? 'text-slate-900' : 'text-amber-700'}`;
+      if (absDif < 0.01) {
+        document.getElementById('kpi-ajuste-detalle').textContent = 'Aportes nivelados al 50/50 exacto';
+      } else if (calc.diferencialS1 > 0) {
+        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s1} por mayor aporte inicial`;
+      } else {
+        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s2} por mayor aporte inicial`;
+      }
+
+      // Banner de estado de aportes
+      const bannerAccion = document.getElementById('banner-accion-directa');
+      const txtAccion = document.getElementById('texto-accion-directa');
+      if (absDif < 0.01) {
+        bannerAccion.className = 'rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm flex items-start gap-3';
+        txtAccion.innerHTML = `<strong>Lote 100% nivelado:</strong> Ambos socios aportaron exactamente lo mismo. Cada sol que ingrese se reparte <strong>50% para ${escapeHTML(s1)}</strong> y <strong>50% para ${escapeHTML(s2)}</strong>.`;
+      } else {
+        const acreedor = calc.diferencialS1 > 0 ? s1 : s2;
+        const deudor = calc.diferencialS1 > 0 ? s2 : s1;
+        bannerAccion.className = 'rounded-xl p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-3';
+        txtAccion.innerHTML = `<strong>Ajuste por diferencia de aporte:</strong> ${escapeHTML(acreedor)} aportó más capital inicial y tiene <strong>${formatPEN(absDif)}</strong> a favor. Al repartir las ventas, ${escapeHTML(acreedor)} recibirá <strong>+${formatPEN(absDif)}</strong> y ${escapeHTML(deudor)} <strong>-${formatPEN(absDif)}</strong> respecto al 50%.`;
+      }
+
+      // Tarjetas de Socios
+      document.getElementById('card-s1-aporte').textContent = formatPEN(calc.aporte1);
+      document.getElementById('card-s1-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
+      document.getElementById('card-s1-ajuste').textContent = formatPENConSigno(calc.ajusteAplicadoS1);
+      document.getElementById('card-s1-corresponde').textContent = formatPEN(calc.correspondeS1);
+      document.getElementById('card-s1-cobrado').textContent = formatPEN(calc.enManoS1);
+
+      const tagS1 = document.getElementById('card-s1-tag');
+      if (Math.abs(calc.ajusteAplicadoS1) < 0.01) {
+        tagS1.textContent = '50% limpio';
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      } else if (calc.ajusteAplicadoS1 > 0) {
+        tagS1.textContent = `50% + ${formatPEN(calc.ajusteAplicadoS1)}`;
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+      } else {
+        tagS1.textContent = `50% - ${formatPEN(Math.abs(calc.ajusteAplicadoS1))}`;
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
+      }
+
+      document.getElementById('card-s2-aporte').textContent = formatPEN(calc.aporte2);
+      document.getElementById('card-s2-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
+      document.getElementById('card-s2-ajuste').textContent = formatPENConSigno(calc.ajusteAplicadoS2);
+      document.getElementById('card-s2-corresponde').textContent = formatPEN(calc.correspondeS2);
+      document.getElementById('card-s2-cobrado').textContent = formatPEN(calc.enManoS2);
+
+      const tagS2 = document.getElementById('card-s2-tag');
+      if (Math.abs(calc.ajusteAplicadoS2) < 0.01) {
+        tagS2.textContent = '50% limpio';
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      } else if (calc.ajusteAplicadoS2 > 0) {
+        tagS2.textContent = `50% + ${formatPEN(calc.ajusteAplicadoS2)}`;
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+      } else {
+        tagS2.textContent = `50% - ${formatPEN(Math.abs(calc.ajusteAplicadoS2))}`;
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
+      }
+
+      // Liquidación de caja actual
+      const txtCaja = document.getElementById('txt-liquidacion-caja');
+      if (calc.totalRecaudado <= 0 && Math.abs(calc.saldoCajaS1) < 0.01) {
+        txtCaja.innerHTML = 'Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.';
+      } else if (Math.abs(calc.saldoCajaS1) < 0.01) {
+        txtCaja.innerHTML = `<span class="text-emerald-400 font-bold">¡Caja cuadrada al céntimo!</span> Ningún socio debe transferir dinero al otro en este momento.`;
+      } else if (calc.saldoCajaS1 > 0) {
+        txtCaja.innerHTML = `<strong>${escapeHTML(s2)}</strong> debe transferir <span class="text-emerald-400 font-extrabold text-base tabular-nums">${formatPEN(calc.saldoCajaS1)}</span> a <strong>${escapeHTML(s1)}</strong> para cuadrar las ventas cobradas hasta hoy.`;
+      } else {
+        txtCaja.innerHTML = `<strong>${escapeHTML(s1)}</strong> debe transferir <span class="text-emerald-400 font-extrabold text-base tabular-nums">${formatPEN(Math.abs(calc.saldoCajaS1))}</span> a <strong>${escapeHTML(s2)}</strong> para cuadrar las ventas cobradas hasta hoy.`;
+      }
+
+      // Prueba matemática de equidad
+      const beneficioFinalS1 = round2(calc.correspondeS1 - calc.aporte1);
+      const beneficioFinalS2 = round2(calc.correspondeS2 - calc.aporte2);
+      document.getElementById('txt-prueba-equidad').innerHTML = `
+        <div class="flex justify-between">
+          <span>Resultado neto ${escapeHTML(s1)}:</span>
+          <span class="font-bold">${formatPENConSigno(beneficioFinalS1)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Resultado neto ${escapeHTML(s2)}:</span>
+          <span class="font-bold">${formatPENConSigno(beneficioFinalS2)}</span>
+        </div>
+        <div class="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/80">
+          Ambos obtienen exactamente la misma ganancia o recuperación neta.
+        </div>
+      `;
+
+      renderizarProductos(calc);
+      renderizarVentas(calc);
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function renderizarProductos(calc) {
+      const tbody = document.getElementById('tabla-productos-body');
+      const tfoot = document.getElementById('tabla-productos-foot');
+
+      if (state.productos.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">
+              No hay productos en el inventario. Usa el formulario de la izquierda para agregar productos con su valor de compra y valor de venta.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let gananciaProyectadaTotal = 0;
+
+      tbody.innerHTML = state.productos.map(p => {
+        const cant = Math.max(1, parseInt(p.cantidad, 10) || 1);
+        const compra = Number(p.compra) || 0;
+        const venta = Number(p.venta) || 0;
+        const gananciaUnit = round2(venta - compra);
+        gananciaProyectadaTotal = round2(gananciaProyectadaTotal + gananciaUnit * cant);
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3.5 font-semibold text-slate-800">${escapeHTML(p.nombre)}</td>
+            <td class="py-3 px-3.5 text-center tabular-nums font-medium text-slate-700">${cant}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums text-slate-700">${formatPEN(compra)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums font-bold text-slate-900">${formatPEN(venta)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums font-semibold ${gananciaUnit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+              ${formatPENConSigno(gananciaUnit)}
+            </td>
+            <td class="py-3 px-3.5 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="usarProductoEnVentaDirecto('${p.id}')" title="Registrar venta de este producto"
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer">
+                  Vender
+                </button>
+                <button type="button" onclick="editarProducto('${p.id}')" title="Editar producto"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="eliminarProducto('${p.id}')" title="Eliminar producto"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-3.5 text-slate-600">Totales Inventario</td>
+          <td class="py-3 px-3.5 text-center text-slate-900">${calc.catUnidades}</td>
+          <td class="py-3 px-3.5 text-right text-slate-800">${formatPEN(calc.catTotalCompra)}</td>
+          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.catTotalVenta)}</td>
+          <td class="py-3 px-3.5 text-right ${gananciaProyectadaTotal >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+            ${formatPENConSigno(gananciaProyectadaTotal)}
+          </td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function renderizarVentas(calc) {
+      const badgeStock = document.getElementById('badge-stock-ventas');
+      badgeStock.textContent = `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
+      badgeStock.className = calc.unidadesRestantes === 0
+        ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 tabular-nums'
+        : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 tabular-nums';
+
+      const tbody = document.getElementById('tabla-ventas-body');
+      const tfoot = document.getElementById('tabla-ventas-foot');
+      const s1 = state.socio1.trim() || 'Socio 1';
+      const s2 = state.socio2.trim() || 'Socio 2';
+
+      if (state.ventas.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">
+              Aún no hay ventas registradas. Usa el formulario superior para agregar la primera venta.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let sumaGananciaRef = 0;
+
+      tbody.innerHTML = state.ventas.map((v, idx) => {
+        const precio = Number(v.precio) || 0;
+        const costoRef = v.costoRef !== '' && v.costoRef !== null && !isNaN(Number(v.costoRef))
+          ? Number(v.costoRef)
+          : calc.costoPromedio;
+        const gananciaRef = round2(precio - costoRef);
+        sumaGananciaRef = round2(sumaGananciaRef + gananciaRef);
+
+        let badgeCobrador = '';
+        if (v.cobrador === 'socio1') {
+          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">${escapeHTML(s1)}</span>`;
+        } else if (v.cobrador === 'socio2') {
+          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200">${escapeHTML(s2)}</span>`;
+        } else {
+          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Caja 50/50</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3.5 text-slate-400 font-medium tabular-nums">${idx + 1}</td>
+            <td class="py-3 px-3.5">
+              <div class="font-semibold text-slate-800">${escapeHTML(v.nombre)}</div>
+              <div class="text-[11px] text-slate-400">
+                Valor compra: ${formatPEN(costoRef)}${v.nota ? ' • ' + escapeHTML(v.nota) : ''}
+              </div>
+            </td>
+            <td class="py-3 px-3.5">${badgeCobrador}</td>
+            <td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(precio)}</td>
+            <td class="py-3 px-3.5 text-right hidden sm:table-cell tabular-nums ${gananciaRef >= 0 ? 'text-emerald-700 font-medium' : 'text-rose-600'}">
+              ${formatPENConSigno(gananciaRef)}
+            </td>
+            <td class="py-3 px-3.5 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="editarVenta('${v.id}')" title="Editar venta"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="eliminarVenta('${v.id}')" title="Eliminar venta"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="3" class="py-3 px-3.5 text-slate-600">Total (${state.ventas.length} ventas)</td>
+          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.totalRecaudado)}</td>
+          <td class="py-3 px-3.5 text-right hidden sm:table-cell ${sumaGananciaRef >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+            ${formatPENConSigno(sumaGananciaRef)}
+          </td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // ACCIONES DE CONFIGURACIÓN, INVENTARIO DE PRODUCTOS Y VENTAS
+    // =========================================================================
+    function poblarInputsDesdeEstado() {
+      document.getElementById('input-socio1').value = state.socio1;
+      document.getElementById('input-socio2').value = state.socio2;
+      document.getElementById('input-costo-total').value = state.costoTotal;
+      document.getElementById('input-unidades-total').value = state.unidadesTotal;
+      document.getElementById('input-aporte1').value = state.aporte1;
+      document.getElementById('input-aporte2').value = state.aporte2;
+    }
+
+    function actualizarConfig() {
+      state.socio1 = document.getElementById('input-socio1').value;
+      state.socio2 = document.getElementById('input-socio2').value;
+      state.costoTotal = parseFloat(document.getElementById('input-costo-total').value) || 0;
+      state.unidadesTotal = parseInt(document.getElementById('input-unidades-total').value, 10) || 1;
+      state.aporte1 = parseFloat(document.getElementById('input-aporte1').value) || 0;
+      state.aporte2 = parseFloat(document.getElementById('input-aporte2').value) || 0;
+
+      guardarEstado();
+      renderizarTodo();
+    }
+
+    function igualarAportesMitad() {
+      const total = parseFloat(document.getElementById('input-costo-total').value) || 0;
+      const mitad = round2(total / 2);
+      state.aporte1 = mitad;
+      state.aporte2 = round2(total - mitad);
+      document.getElementById('input-aporte1').value = state.aporte1;
+      document.getElementById('input-aporte2').value = state.aporte2;
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast(`Aportes divididos 50/50: ${formatPEN(mitad)} cada uno`);
+    }
+
+    // --- Gestión del Inventario de Productos ---
+    function guardarProducto(event) {
+      event.preventDefault();
+      const editId = document.getElementById('prod-edit-id').value;
+      const nombre = document.getElementById('prod-nombre').value.trim();
+      const compra = parseFloat(document.getElementById('prod-compra').value);
+      const venta = parseFloat(document.getElementById('prod-venta').value);
+      const cantidad = parseInt(document.getElementById('prod-cantidad').value, 10) || 1;
+
+      if (!nombre || isNaN(compra) || compra < 0 || isNaN(venta) || venta < 0) {
+        mostrarToast('Completa el nombre, valor de compra y valor de venta válidos', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.productos.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          state.productos[idx] = {
+            ...state.productos[idx],
+            nombre,
+            compra: round2(compra),
+            venta: round2(venta),
+            cantidad: Math.max(1, cantidad)
+          };
+        }
+        cancelarEdicionProducto();
+        mostrarToast('Producto actualizado en el inventario');
+      } else {
+        state.productos.push({
+          id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          nombre,
+          compra: round2(compra),
+          venta: round2(venta),
+          cantidad: Math.max(1, cantidad)
+        });
+        document.getElementById('prod-nombre').value = '';
+        document.getElementById('prod-compra').value = '';
+        document.getElementById('prod-venta').value = '';
+        document.getElementById('prod-cantidad').value = '1';
+        mostrarToast(`Producto agregado al inventario: ${nombre}`);
+      }
+
+      guardarEstado();
+      renderizarTodo();
+    }
+
+    function editarProducto(id) {
+      const prod = state.productos.find(p => p.id === id);
+      if (!prod) return;
+
+      document.getElementById('prod-edit-id').value = prod.id;
+      document.getElementById('prod-nombre').value = prod.nombre;
+      document.getElementById('prod-compra').value = prod.compra;
+      document.getElementById('prod-venta').value = prod.venta;
+      document.getElementById('prod-cantidad').value = prod.cantidad || 1;
+
+      document.getElementById('titulo-form-producto').textContent = 'Editando Producto del Inventario';
+      document.getElementById('btn-cancelar-edicion-prod').classList.remove('hidden');
+      const btnSubmit = document.getElementById('btn-submit-producto');
+      btnSubmit.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function cancelarEdicionProducto() {
+      document.getElementById('prod-edit-id').value = '';
+      document.getElementById('prod-nombre').value = '';
+      document.getElementById('prod-compra').value = '';
+      document.getElementById('prod-venta').value = '';
+      document.getElementById('prod-cantidad').value = '1';
+
+      document.getElementById('titulo-form-producto').textContent = 'Agregar al Inventario';
+      document.getElementById('btn-cancelar-edicion-prod').classList.add('hidden');
+      const btnSubmit = document.getElementById('btn-submit-producto');
+      btnSubmit.innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function eliminarProducto(id) {
+      if (document.getElementById('prod-edit-id').value === id) {
+        cancelarEdicionProducto();
+      }
+      state.productos = state.productos.filter(p => p.id !== id);
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast('Producto eliminado del inventario');
+    }
+
+    function sincronizarLoteDesdeCatalogo() {
+      if (state.productos.length === 0) {
+        mostrarToast('Primero agrega productos en el inventario', 'error');
+        return;
+      }
+      const calc = calcularLiquidacion();
+      state.costoTotal = calc.catTotalCompra;
+      state.unidadesTotal = calc.catUnidades;
+      const mitad = round2(calc.catTotalCompra / 2);
+      state.aporte1 = mitad;
+      state.aporte2 = round2(calc.catTotalCompra - mitad);
+
+      poblarInputsDesdeEstado();
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast(`Valor de compra aplicado al lote: ${calc.catUnidades} unid. por ${formatPEN(calc.catTotalCompra)} (50/50)`);
+    }
+
+    function seleccionarProductoEnVenta() {
+      const id = document.getElementById('venta-select-producto').value;
+      if (!id) return;
+      const prod = state.productos.find(p => p.id === id);
+      if (!prod) return;
+
+      document.getElementById('venta-nombre').value = prod.nombre;
+      document.getElementById('venta-precio').value = prod.venta;
+      document.getElementById('venta-costo-ref').value = prod.compra;
+    }
+
+    function usarProductoEnVentaDirecto(id) {
+      const prod = state.productos.find(p => p.id === id);
+      if (!prod) return;
+
+      cambiarPestana('ventas');
+      document.getElementById('venta-select-producto').value = prod.id;
+      document.getElementById('venta-nombre').value = prod.nombre;
+      document.getElementById('venta-precio').value = prod.venta;
+      document.getElementById('venta-costo-ref').value = prod.compra;
+      document.getElementById('form-venta').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      mostrarToast(`Producto cargado en el formulario de venta: ${prod.nombre}`);
+    }
+
+    // --- Gestión de Ventas ---
+    function guardarVenta(event) {
+      event.preventDefault();
+      const editId = document.getElementById('venta-edit-id').value;
+      const nombre = document.getElementById('venta-nombre').value.trim();
+      const precio = parseFloat(document.getElementById('venta-precio').value);
+      const cobrador = document.getElementById('venta-cobrador').value;
+      const costoRefRaw = document.getElementById('venta-costo-ref').value;
+      const costoRef = costoRefRaw !== '' ? round2(parseFloat(costoRefRaw)) : '';
+      const nota = document.getElementById('venta-nota').value.trim();
+
+      if (!nombre || isNaN(precio) || precio <= 0) {
+        mostrarToast('Ingresa un nombre de producto y un valor de venta válido', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.ventas.findIndex(v => v.id === editId);
+        if (idx !== -1) {
+          state.ventas[idx] = {
+            ...state.ventas[idx],
+            nombre,
+            precio: round2(precio),
+            cobrador,
+            costoRef,
+            nota
+          };
+        }
+        cancelarEdicionVenta();
+        mostrarToast('Venta actualizada correctamente');
+      } else {
+        state.ventas.push({
+          id: 'venta_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          nombre,
+          precio: round2(precio),
+          cobrador,
+          costoRef,
+          nota
+        });
+        document.getElementById('venta-edit-id').value = '';
+        document.getElementById('venta-select-producto').value = '';
+        document.getElementById('venta-nombre').value = '';
+        document.getElementById('venta-precio').value = '';
+        document.getElementById('venta-costo-ref').value = '';
+        document.getElementById('venta-nota').value = '';
+        mostrarToast(`Venta registrada: ${nombre} (${formatPEN(precio)})`);
+      }
+
+      guardarEstado();
+      renderizarTodo();
+    }
+
+    function editarVenta(id) {
+      const venta = state.ventas.find(v => v.id === id);
+      if (!venta) return;
+
+      document.getElementById('venta-edit-id').value = venta.id;
+      document.getElementById('venta-nombre').value = venta.nombre;
+      document.getElementById('venta-precio').value = venta.precio;
+      document.getElementById('venta-cobrador').value = venta.cobrador;
+      document.getElementById('venta-costo-ref').value = venta.costoRef !== '' ? venta.costoRef : '';
+      document.getElementById('venta-nota').value = venta.nota || '';
+
+      document.getElementById('titulo-form-venta').textContent = 'Editando venta';
+      document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+      const btnSubmit = document.getElementById('btn-submit-venta');
+      btnSubmit.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function cancelarEdicionVenta() {
+      document.getElementById('venta-edit-id').value = '';
+      document.getElementById('venta-select-producto').value = '';
+      document.getElementById('venta-nombre').value = '';
+      document.getElementById('venta-precio').value = '';
+      document.getElementById('venta-costo-ref').value = '';
+      document.getElementById('venta-nota').value = '';
+
+      document.getElementById('titulo-form-venta').textContent = 'Registrar nueva venta';
+      document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+      const btnSubmit = document.getElementById('btn-submit-venta');
+      btnSubmit.innerHTML = `<i data-lucide="plus" class="w-4 h-4"></i><span>Agregar Venta</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function eliminarVenta(id) {
+      if (document.getElementById('venta-edit-id').value === id) {
+        cancelarEdicionVenta();
+      }
+      state.ventas = state.ventas.filter(v => v.id !== id);
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast('Venta eliminada');
+    }
+
+    // =========================================================================
+    // REINICIO Y CARGA DE EJEMPLO
+    // =========================================================================
+    function toggleMenuReset() {
+      const menu = document.getElementById('menu-reset');
+      menu.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('btn-menu-reset');
+      const menu = document.getElementById('menu-reset');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    function cargarEjemploInicial() {
+      state = getDefaultState();
+      cancelarEdicionVenta();
+      cancelarEdicionProducto();
+      poblarInputsDesdeEstado();
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast('Lote base cargado: 8 unidades y S/ 391.50 c/u');
+    }
+
+    function limpiarNuevoLote() {
+      const s1 = state.socio1 || 'Tú';
+      const s2 = state.socio2 || 'Socio';
+      state = {
+        socio1: s1,
+        socio2: s2,
+        costoTotal: 0,
+        unidadesTotal: 1,
+        aporte1: 0,
+        aporte2: 0,
+        productos: [],
+        ventas: []
+      };
+      cancelarEdicionVenta();
+      cancelarEdicionProducto();
+      poblarInputsDesdeEstado();
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast('Nuevo lote en blanco iniciado');
+    }
+
+    // =========================================================================
+    // RESUMEN WHATSAPP Y EXPORTACIÓN CSV
+    // =========================================================================
+    function generarTextoWhatsApp() {
+      const calc = calcularLiquidacion();
+      const s1 = state.socio1.trim() || 'Socio 1';
+      const s2 = state.socio2.trim() || 'Socio 2';
+
+      let lineas = [
+        `*RESUMEN DE LOTE Y VENTAS (50/50)*`,
+        `• Inversión del lote: ${formatPEN(calc.costoTotal)} (${calc.unidadesTotal} unid.)`,
+        `• Ventas registradas: ${calc.unidadesVendidas} unid. por ${formatPEN(calc.totalRecaudado)}`,
+        `• Balance del lote: ${formatPENConSigno(calc.gananciaNetaLote)}`,
+        ``,
+        `*REPARTO DE VENTAS:*`,
+        `• ${s1}: debe recibir ${formatPEN(calc.correspondeS1)} (en mano: ${formatPEN(calc.enManoS1)})`,
+        `• ${s2}: debe recibir ${formatPEN(calc.correspondeS2)} (en mano: ${formatPEN(calc.enManoS2)})`
+      ];
+
+      if (Math.abs(calc.saldoCajaS1) >= 0.01) {
+        if (calc.saldoCajaS1 > 0) {
+          lineas.push(``, `👉 *Cuadre de caja:* ${s2} debe transferir *${formatPEN(calc.saldoCajaS1)}* a ${s1}.`);
+        } else {
+          lineas.push(``, `👉 *Cuadre de caja:* ${s1} debe transferir *${formatPEN(Math.abs(calc.saldoCajaS1))}* a ${s2}.`);
+        }
+      } else if (calc.totalRecaudado > 0) {
+        lineas.push(``, `✅ *Cuadre de caja:* Todo cuadrado al céntimo.`);
+      }
+
+      return lineas.join('\n');
+    }
+
+    function copiarResumenWhatsApp() {
+      const texto = generarTextoWhatsApp();
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = texto;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        mostrarToast('Resumen copiado para pegar en WhatsApp');
+      } catch (e) {
+        mostrarToast('No se pudo copiar automáticamente', 'error');
+      }
+    }
+
+    function exportarCSV() {
+      const calc = calcularLiquidacion();
+      const s1 = state.socio1.trim() || 'Socio 1';
+      const s2 = state.socio2.trim() || 'Socio 2';
+
+      const filas = [
+        ['RESUMEN DEL LOTE', 'Valor'],
+        ['Socio 1', s1],
+        ['Socio 2', s2],
+        ['Costo Total Compra (S/)', calc.costoTotal.toFixed(2)],
+        ['Unidades Compradas', calc.unidadesTotal],
+        ['Aporte Socio 1 (S/)', calc.aporte1.toFixed(2)],
+        ['Aporte Socio 2 (S/)', calc.aporte2.toFixed(2)],
+        ['Total Recaudado (S/)', calc.totalRecaudado.toFixed(2)],
+        ['Balance del Lote (S/)', calc.gananciaNetaLote.toFixed(2)],
+        ['Corresponde Socio 1 (S/)', calc.correspondeS1.toFixed(2)],
+        ['Corresponde Socio 2 (S/)', calc.correspondeS2.toFixed(2)],
+        ['', ''],
+        ['INVENTARIO DE PRODUCTOS', 'Cantidad', 'Valor Compra (S/)', 'Valor Venta (S/)'],
+        ...state.productos.map(p => [
+          p.nombre,
+          p.cantidad || 1,
+          Number(p.compra || 0).toFixed(2),
+          Number(p.venta || 0).toFixed(2)
+        ]),
+        ['', ''],
+        ['DETALLE DE VENTAS', 'Cobrador', 'Valor Compra (S/)', 'Valor Venta (S/)', 'Nota'],
+        ...state.ventas.map(v => {
+          const cobradorLabel = v.cobrador === 'socio1' ? s1 : (v.cobrador === 'socio2' ? s2 : 'Caja común');
+          const cRef = v.costoRef !== '' && v.costoRef !== null && !isNaN(Number(v.costoRef))
+            ? Number(v.costoRef)
+            : calc.costoPromedio;
+          return [
+            v.nombre,
+            cobradorLabel,
+            cRef.toFixed(2),
+            Number(v.precio || 0).toFixed(2),
+            v.nota || ''
+          ];
+        })
+      ];
+
+      const csvContent = filas
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'control_lote_ventas_5050.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      mostrarToast('Archivo CSV descargado');
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      poblarInputsDesdeEstado();
+      renderizarTodo();
+    });
+  </script>
+</body>
+</html>
