@@ -38,7 +38,7 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- Barra superior (se desplaza con el scroll para no tapar el contenido) -->
+  <!-- Barra superior -->
   <header class="bg-white border-b border-slate-200 relative z-20 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -53,6 +53,10 @@
 
       <!-- Acciones rápidas -->
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="guardarCambiosManual()" id="btn-guardar-cambios" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm cursor-pointer">
+          <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
+          <span>Guardar cambios</span>
+        </button>
         <button type="button" onclick="copiarResumenWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
           <i data-lucide="share-2" class="w-4 h-4"></i>
           <span>Copiar resumen WhatsApp</span>
@@ -66,16 +70,16 @@
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Reiniciar</span>
           </button>
-          <div id="menu-reset" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-40">
+          <div id="menu-reset" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-40">
             <button type="button" onclick="cargarEjemploInicial(); toggleMenuReset()" class="w-full text-left px-3 py-2.5 text-xs rounded-xl hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 font-medium flex items-center gap-2 cursor-pointer">
-              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600 shrink-0"></i>
               <div>
                 <div>Cargar lote base (8 perfumes)</div>
                 <div class="text-[11px] text-slate-400 font-normal">S/ 783 total, S/ 391.50 c/u, 50/50 limpio</div>
               </div>
             </button>
             <button type="button" onclick="limpiarNuevoLote(); toggleMenuReset()" class="w-full text-left px-3 py-2.5 text-xs rounded-xl hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-medium flex items-center gap-2 mt-1 cursor-pointer">
-              <i data-lucide="file-plus" class="w-4 h-4 text-rose-500"></i>
+              <i data-lucide="file-plus" class="w-4 h-4 text-rose-500 shrink-0"></i>
               <div>
                 <div>Empezar nuevo lote en blanco</div>
                 <div class="text-[11px] text-slate-400 font-normal">Borra inventario, ventas y reinicia a S/ 0</div>
@@ -107,7 +111,6 @@
 
     <!-- Tarjetas superiores de métricas clave -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Tarjeta 1: Inversión del Lote -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Inversión del Lote</span>
@@ -123,7 +126,6 @@
         </p>
       </div>
 
-      <!-- Tarjeta 2: Total Recaudado -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Recaudado</span>
@@ -139,7 +141,6 @@
         </p>
       </div>
 
-      <!-- Tarjeta 3: Balance / Ganancia del Lote -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Balance del Lote</span>
@@ -155,7 +156,6 @@
         </p>
       </div>
 
-      <!-- Tarjeta 4: Diferencia de Aporte -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Diferencia de Aporte</span>
@@ -177,7 +177,7 @@
     <!-- ===================================================================== -->
     <div id="vista-ventas" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- COLUMNA IZQUIERDA (5 cols en desktop): Configuración del Lote -->
+      <!-- COLUMNA IZQUIERDA: Configuración del Lote -->
       <div class="lg:col-span-5 space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
@@ -189,7 +189,6 @@
           </div>
 
           <div class="p-5 space-y-4">
-            <!-- Nombres de los socios -->
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Socio 1</label>
@@ -203,7 +202,6 @@
               </div>
             </div>
 
-            <!-- Costo total y Cantidad total -->
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Costo Total Compra (S/)</label>
@@ -217,7 +215,6 @@
               </div>
             </div>
 
-            <!-- Sincronización rápida con inventario -->
             <div id="box-sync-catalogo" class="hidden rounded-xl p-3 bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-2">
               <div class="text-xs text-blue-900">
                 <span class="font-semibold">Inventario:</span> <span id="txt-resumen-catalogo">0 unid. • S/ 0.00</span>
@@ -227,7 +224,6 @@
               </button>
             </div>
 
-            <!-- Aportes reales pagados al proveedor -->
             <div class="pt-2 border-t border-slate-100">
               <div class="flex items-center justify-between mb-2">
                 <label class="text-xs font-semibold text-slate-700">Dinero puesto en la compra (S/)</label>
@@ -256,10 +252,10 @@
         </div>
       </div>
 
-      <!-- COLUMNA DERECHA (7 cols en desktop): Liquidación y Ventas -->
+      <!-- COLUMNA DERECHA: Liquidación y Ventas -->
       <div class="lg:col-span-7 space-y-6">
 
-        <!-- 2. Liquidación y Reparto Equitativo en Tiempo Real -->
+        <!-- 2. Liquidación y Reparto Equitativo -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -272,15 +268,12 @@
           </div>
 
           <div class="p-5 space-y-5">
-            <!-- Aviso de estado de aportes -->
             <div id="banner-accion-directa" class="rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm flex items-start gap-3">
               <i data-lucide="info" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
               <div id="texto-accion-directa"></div>
             </div>
 
-            <!-- Comparativa lado a lado de ambos socios -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Tarjeta Socio 1 -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
                   <div>
@@ -316,7 +309,6 @@
                 </div>
               </div>
 
-              <!-- Tarjeta Socio 2 -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
                   <div>
@@ -353,7 +345,6 @@
               </div>
             </div>
 
-            <!-- Caja de Cuadre de Efectivo y Verificación de Equidad -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               <div class="rounded-xl bg-slate-900 text-white p-4 flex flex-col justify-between">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -376,7 +367,7 @@
           </div>
         </div>
 
-        <!-- 3. Registro de Ventas de los Artículos del Lote -->
+        <!-- 3. Registro de Ventas -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -389,7 +380,6 @@
           </div>
 
           <div class="p-5 space-y-5">
-            <!-- Formulario para agregar o editar venta -->
             <form id="form-venta" onsubmit="guardarVenta(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="titulo-form-venta" class="text-xs font-bold uppercase tracking-wider text-slate-600">Registrar nueva venta</span>
@@ -398,17 +388,16 @@
                 </button>
               </div>
 
-              <!-- Selector rápido desde el inventario -->
               <div id="box-selector-catalogo" class="hidden">
-                <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Seleccionar producto del inventario (autocompleta valor de compra y venta)</label>
+                <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Seleccionar perfume del inventario (autocompleta valor de compra y venta)</label>
                 <select id="venta-select-producto" onchange="seleccionarProductoEnVenta()"
                   class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-emerald-300 bg-emerald-50/50 text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
-                  <option value="">-- Elegir un producto del inventario o escribir abajo --</option>
+                  <option value="">-- Elegir un perfume del inventario o escribir abajo --</option>
                 </select>
               </div>
 
               <input type="hidden" id="venta-edit-id" value="" />
-
+              <input type="hidden" id="venta-prod-id" value="" />
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div class="sm:col-span-5">
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Perfume / Producto vendido *</label>
@@ -455,7 +444,6 @@
               </div>
             </form>
 
-            <!-- Tabla de ventas -->
             <div class="overflow-x-auto rounded-xl border border-slate-200">
               <table class="w-full text-left border-collapse">
                 <thead>
@@ -484,12 +472,11 @@
     <div id="vista-productos" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Formulario para agregar o editar producto en el inventario -->
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i>
-              <h2 id="titulo-form-producto" class="font-bold text-slate-800 text-sm sm:text-base">Agregar al Inventario</h2>
+              <h2 id="titulo-form-producto" class="font-bold text-slate-800 text-sm sm:text-base">Agregar Perfume al Inventario</h2>
             </div>
             <button type="button" id="btn-cancelar-edicion-prod" onclick="cancelarEdicionProducto()" class="hidden text-xs font-medium text-rose-600 hover:underline cursor-pointer">
               Cancelar
@@ -500,7 +487,7 @@
             <input type="hidden" id="prod-edit-id" value="" />
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Producto *</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Perfume / Producto *</label>
               <input type="text" id="prod-nombre" required placeholder="Ej. Perfume Lattafa Khamrah 100ml"
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
@@ -519,7 +506,7 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad de unidades *</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad que ingresó *</label>
               <input type="number" step="1" min="1" id="prod-cantidad" value="1" required
                 class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
@@ -530,31 +517,38 @@
             </button>
 
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              Registra aquí cada producto con su <strong>valor de compra</strong> y su <strong>valor de venta</strong>. Luego puedes aplicar el costo total al lote o venderlos en un clic.
+              Puedes ingresar <strong>todos los perfumes que quieras</strong> sin límite. Cada vez que lleguen nuevos lotes o perfumes, agrégalos aquí y presiona <strong>Guardar cambios</strong> arriba.
             </p>
           </form>
         </div>
 
-        <!-- Tabla de inventario de productos -->
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
-              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Inventario de Productos (Compra vs. Venta)</h2>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">Inventario General (<span id="lbl-total-modelos">0</span> modelos)</h2>
             </div>
-            <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Aplicar valor de compra al lote</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Aplicar compra total al lote</span>
+              </button>
+            </div>
           </div>
 
-          <div class="p-5">
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <div class="p-5 space-y-4">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="buscar-inventario" oninput="renderizarTodo()" placeholder="Buscar perfume en el inventario por nombre..."
+                class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 max-h-[540px] overflow-y-auto">
               <table class="w-full text-left border-collapse">
-                <thead>
+                <thead class="sticky top-0 z-10">
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th class="py-3 px-3.5">Producto</th>
-                    <th class="py-3 px-3.5 text-center">Cant.</th>
+                    <th class="py-3 px-3.5">Perfume / Producto</th>
+                    <th class="py-3 px-3.5 text-center">Stock</th>
                     <th class="py-3 px-3.5 text-right">Valor Compra</th>
                     <th class="py-3 px-3.5 text-right">Valor Venta</th>
                     <th class="py-3 px-3.5 text-right">Ganancia Unit.</th>
@@ -576,8 +570,11 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>Los datos se guardan automáticamente en este navegador (LocalStorage).</div>
-      <div class="tabular-nums">Moneda: Soles Peruanos (S/) • Cálculo exacto al céntimo</div>
+      <div id="estado-guardado-footer" class="flex items-center gap-1.5 text-emerald-700 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Todos los cambios están guardados en este dispositivo.</span>
+      </div>
+      <div class="tabular-nums">Moneda: Soles Peruanos (S/) • Capacidad ilimitada</div>
     </div>
   </footer>
 
@@ -629,22 +626,90 @@
     function guardarEstado() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const footerEstado = document.getElementById('estado-guardado-footer');
+        if (footerEstado) {
+          const ahora = new Date();
+          const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          footerEstado.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Guardado automáticamente a las ${hora} en este dispositivo.</span>
+          `;
+        }
       } catch (e) {
         console.error('Error al guardar estado:', e);
       }
     }
 
+    function guardarCambiosManual() {
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast('✅ Todos tus productos, ventas y cambios han sido guardados');
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y CÁLCULO
+    // =========================================================================
+    function round2(n) {
+      return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatPEN(valor) {
+      const num = Number(valor || 0);
+      const abs = Math.abs(num).toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return (num < -0.004 ? '-S/ ' : 'S/ ') + abs;
+    }
+
+    function formatPENConSigno(valor) {
+      const num = Number(valor || 0);
+      const abs = Math.abs(num).toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (num > 0.004) return '+S/ ' + abs;
+      if (num < -0.004) return '-S/ ' + abs;
+      return 'S/ ' + abs;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function mostrarToast(mensaje, tipo = 'ok') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 border ${
+        tipo === 'error'
+          ? 'bg-rose-900 text-white border-rose-700'
+          : 'bg-slate-900 text-white border-slate-700'
+      }`;
+      toast.innerHTML = `<span>${escapeHTML(mensaje)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
     // =========================================================================
     // NAVEGACIÓN POR PESTAÑAS
     // =========================================================================
-    function cambiarPestana(tab) {
-      pestanaActiva = tab;
+    function cambiarPestana(pestana) {
+      pestanaActiva = pestana;
       const vistaVentas = document.getElementById('vista-ventas');
       const vistaProductos = document.getElementById('vista-productos');
       const btnVentas = document.getElementById('tab-btn-ventas');
       const btnProductos = document.getElementById('tab-btn-productos');
 
-      if (tab === 'ventas') {
+      if (pestana === 'ventas') {
         vistaVentas.classList.remove('hidden');
         vistaProductos.classList.add('hidden');
         btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
@@ -655,64 +720,7 @@
         btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
         btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
       }
-
       if (window.lucide) lucide.createIcons();
-    }
-
-    // =========================================================================
-    // UTILIDADES DE FORMATO Y NOTIFICACIONES
-    // =========================================================================
-    function round2(num) {
-      return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
-    }
-
-    function formatPEN(num) {
-      const n = Number(num) || 0;
-      return 'S/ ' + n.toLocaleString('es-PE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function formatPENConSigno(num) {
-      const n = Number(num) || 0;
-      const abs = Math.abs(n).toLocaleString('es-PE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-      if (n > 0.004) return '+S/ ' + abs;
-      if (n < -0.004) return '-S/ ' + abs;
-      return 'S/ 0.00';
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function mostrarToast(mensaje, tipo = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colorClasses = tipo === 'error'
-        ? 'bg-rose-900 text-white border-rose-700'
-        : 'bg-slate-900 text-white border-slate-700';
-
-      toast.className = `toast-enter px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 ${colorClasses}`;
-      toast.innerHTML = `
-        <span class="w-2 h-2 rounded-full ${tipo === 'error' ? 'bg-rose-400' : 'bg-emerald-400'} shrink-0"></span>
-        <span>${escapeHTML(mensaje)}</span>
-      `;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 3200);
     }
 
     // =========================================================================
@@ -720,113 +728,177 @@
     // =========================================================================
     function calcularLiquidacion() {
       const costoTotal = Math.max(0, Number(state.costoTotal) || 0);
-      const unidadesTotal = Math.max(1, Math.floor(Number(state.unidadesTotal) || 1));
+      const unidadesTotal = Math.max(1, parseInt(state.unidadesTotal, 10) || 1);
       const aporte1 = Math.max(0, Number(state.aporte1) || 0);
       const aporte2 = Math.max(0, Number(state.aporte2) || 0);
+      const sumaAportes = round2(aporte1 + aporte2);
+
+      // Totales del inventario
+      let catUnidades = 0;
+      let catTotalCompra = 0;
+      let catTotalVenta = 0;
+      for (const p of state.productos) {
+        const cant = Math.max(1, parseInt(p.cantidad, 10) || 1);
+        catUnidades += cant;
+        catTotalCompra = round2(catTotalCompra + (Number(p.compra) || 0) * cant);
+        catTotalVenta = round2(catTotalVenta + (Number(p.venta) || 0) * cant);
+      }
 
       const costoPromedio = unidadesTotal > 0 ? round2(costoTotal / unidadesTotal) : 0;
-      const diferencialS1 = round2((aporte1 - aporte2) / 2);
+
+      // Ventas registradas
+      let totalRecaudado = 0;
+      let cobradoS1 = 0;
+      let cobradoS2 = 0;
+      let cobradoComun = 0;
+      let costoVendidoTotal = 0;
+
+      for (const v of state.ventas) {
+        const precio = Math.max(0, Number(v.precio) || 0);
+        totalRecaudado = round2(totalRecaudado + precio);
+        if (v.cobrador === 'socio1') cobradoS1 = round2(cobradoS1 + precio);
+        else if (v.cobrador === 'socio2') cobradoS2 = round2(cobradoS2 + precio);
+        else cobradoComun = round2(cobradoComun + precio);
+
+        const cRef = v.costoRef !== '' && v.costoRef !== null && !isNaN(Number(v.costoRef))
+          ? Number(v.costoRef)
+          : costoPromedio;
+        costoVendidoTotal = round2(costoVendidoTotal + cRef);
+      }
 
       const unidadesVendidas = state.ventas.length;
       const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
-      const totalRecaudado = round2(
-        state.ventas.reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
-      );
       const gananciaNetaLote = round2(totalRecaudado - costoTotal);
+      const gananciaSobreVendido = round2(totalRecaudado - costoVendidoTotal);
 
-      const cobradoS1 = round2(
-        state.ventas
-          .filter(v => v.cobrador === 'socio1')
-          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
-      );
-      const cobradoS2 = round2(
-        state.ventas
-          .filter(v => v.cobrador === 'socio2')
-          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
-      );
-      const cobradoComun = round2(
-        state.ventas
-          .filter(v => v.cobrador === 'comun')
-          .reduce((acc, v) => acc + (Number(v.precio) || 0), 0)
-      );
-
+      // Equidad 50/50 considerando aportes
+      const mitadAportes = round2(sumaAportes / 2);
+      const diferencialS1 = round2(aporte1 - mitadAportes); // positivo si S1 aportó más
       const mitadVentas = round2(totalRecaudado / 2);
+
       const correspondeS1 = round2(mitadVentas + diferencialS1);
       const correspondeS2 = round2(mitadVentas - diferencialS1);
-      const ajusteAplicadoS1 = diferencialS1;
-      const ajusteAplicadoS2 = round2(-diferencialS1);
 
+      // Efectivo en mano de cada socio (caja común se asume dividida 50/50)
       const enManoS1 = round2(cobradoS1 + cobradoComun / 2);
       const enManoS2 = round2(cobradoS2 + cobradoComun / 2);
+
+      // Saldo de caja: positivo = S2 debe transferir a S1; negativo = S1 debe transferir a S2
       const saldoCajaS1 = round2(correspondeS1 - enManoS1);
 
-      const catUnidades = state.productos.reduce((acc, p) => acc + (Math.max(1, parseInt(p.cantidad, 10) || 1)), 0);
-      const catTotalCompra = round2(state.productos.reduce((acc, p) => acc + ((Number(p.compra) || 0) * (Math.max(1, parseInt(p.cantidad, 10) || 1))), 0));
-      const catTotalVenta = round2(state.productos.reduce((acc, p) => acc + ((Number(p.venta) || 0) * (Math.max(1, parseInt(p.cantidad, 10) || 1))), 0));
+      const netoFinalS1 = round2(correspondeS1 - aporte1);
+      const netoFinalS2 = round2(correspondeS2 - aporte2);
 
       return {
         costoTotal,
         unidadesTotal,
+        costoPromedio,
         aporte1,
         aporte2,
-        costoPromedio,
-        diferencialS1,
-        unidadesVendidas,
-        unidadesRestantes,
+        sumaAportes,
+        catUnidades,
+        catTotalCompra,
+        catTotalVenta,
         totalRecaudado,
-        gananciaNetaLote,
         cobradoS1,
         cobradoS2,
         cobradoComun,
+        unidadesVendidas,
+        unidadesRestantes,
+        gananciaNetaLote,
+        gananciaSobreVendido,
+        diferencialS1,
         mitadVentas,
         correspondeS1,
         correspondeS2,
-        ajusteAplicadoS1,
-        ajusteAplicadoS2,
         enManoS1,
         enManoS2,
         saldoCajaS1,
-        catUnidades,
-        catTotalCompra,
-        catTotalVenta
+        netoFinalS1,
+        netoFinalS2
       };
     }
 
     // =========================================================================
-    // RENDERIZADO DE INTERFAZ
+    // SINCRONIZACIÓN DE INPUTS Y RENDERIZADO GENERAL
     // =========================================================================
+    function poblarInputsDesdeEstado() {
+      document.getElementById('input-socio1').value = state.socio1;
+      document.getElementById('input-socio2').value = state.socio2;
+      document.getElementById('input-costo-total').value = state.costoTotal;
+      document.getElementById('input-unidades-total').value = state.unidadesTotal;
+      document.getElementById('input-aporte1').value = state.aporte1;
+      document.getElementById('input-aporte2').value = state.aporte2;
+    }
+
+    function actualizarConfig() {
+      state.socio1 = document.getElementById('input-socio1').value || 'Tú';
+      state.socio2 = document.getElementById('input-socio2').value || 'Socio';
+      state.costoTotal = Math.max(0, parseFloat(document.getElementById('input-costo-total').value) || 0);
+      state.unidadesTotal = Math.max(1, parseInt(document.getElementById('input-unidades-total').value, 10) || 1);
+      state.aporte1 = Math.max(0, parseFloat(document.getElementById('input-aporte1').value) || 0);
+      state.aporte2 = Math.max(0, parseFloat(document.getElementById('input-aporte2').value) || 0);
+      guardarEstado();
+      renderizarTodo();
+    }
+
+    function igualarAportesMitad() {
+      const mitad = round2((Number(state.costoTotal) || 0) / 2);
+      state.aporte1 = mitad;
+      state.aporte2 = round2((Number(state.costoTotal) || 0) - mitad);
+      document.getElementById('input-aporte1').value = state.aporte1;
+      document.getElementById('input-aporte2').value = state.aporte2;
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast(`Aportes divididos 50/50 exacto (${formatPEN(mitad)} c/u)`);
+    }
+
+    function sincronizarLoteDesdeCatalogo() {
+      const calc = calcularLiquidacion();
+      if (calc.catUnidades <= 0) {
+        mostrarToast('Primero agrega productos en la pestaña Inventario', 'error');
+        return;
+      }
+      state.costoTotal = calc.catTotalCompra;
+      state.unidadesTotal = calc.catUnidades;
+      const mitad = round2(calc.catTotalCompra / 2);
+      state.aporte1 = mitad;
+      state.aporte2 = round2(calc.catTotalCompra - mitad);
+      poblarInputsDesdeEstado();
+      guardarEstado();
+      renderizarTodo();
+      mostrarToast(`Lote actualizado con el inventario: ${calc.catUnidades} unid. por ${formatPEN(calc.catTotalCompra)}`);
+    }
+
     function renderizarTodo() {
       const calc = calcularLiquidacion();
       const s1 = state.socio1.trim() || 'Socio 1';
       const s2 = state.socio2.trim() || 'Socio 2';
 
-      document.getElementById('badge-tab-productos').textContent = calc.catUnidades;
-
+      // Etiquetas dinámicas de socios
       document.getElementById('lbl-aporte-s1').textContent = `Aporte ${s1} (S/)`;
       document.getElementById('lbl-aporte-s2').textContent = `Aporte ${s2} (S/)`;
-      document.getElementById('card-s1-nombre').textContent = s1;
-      document.getElementById('card-s2-nombre').textContent = s2;
 
       const selCobrador = document.getElementById('venta-cobrador');
-      const valCobrador = selCobrador.value;
+      const prevCobrador = selCobrador.value;
       selCobrador.innerHTML = `
         <option value="socio1">${escapeHTML(s1)} (Socio 1)</option>
         <option value="socio2">${escapeHTML(s2)} (Socio 2)</option>
         <option value="comun">Caja común (50/50)</option>
       `;
-      if (valCobrador) selCobrador.value = valCobrador;
+      if (['socio1', 'socio2', 'comun'].includes(prevCobrador)) {
+        selCobrador.value = prevCobrador;
+      }
 
-      const inputCostoRef = document.getElementById('venta-costo-ref');
-      inputCostoRef.placeholder = calc.costoPromedio > 0
-        ? calc.costoPromedio.toFixed(2)
-        : '0.00';
+      // Badge de pestaña inventario
+      document.getElementById('badge-tab-productos').textContent = calc.catUnidades;
 
-      // Sincronización con inventario
+      // Banner sincronización inventario en pestaña ventas
       const boxSync = document.getElementById('box-sync-catalogo');
       if (state.productos.length > 0) {
         boxSync.classList.remove('hidden');
         document.getElementById('txt-resumen-catalogo').textContent =
-          `${calc.catUnidades} unid. • Compra: ${formatPEN(calc.catTotalCompra)}`;
+          `${calc.catUnidades} unid. • Compra: ${formatPEN(calc.catTotalCompra)} | Venta est.: ${formatPEN(calc.catTotalVenta)}`;
       } else {
         boxSync.classList.add('hidden');
       }
@@ -836,31 +908,32 @@
       const selProdVenta = document.getElementById('venta-select-producto');
       if (state.productos.length > 0) {
         boxSelectorCat.classList.remove('hidden');
-        selProdVenta.innerHTML = `<option value="">-- Elegir producto del inventario (autocompleta valores) --</option>` +
-          state.productos.map(p => `
-            <option value="${p.id}">
-              ${escapeHTML(p.nombre)} (Compra: ${formatPEN(p.compra)} | Venta: ${formatPEN(p.venta)})
-            </option>
-          `).join('');
+        const prevProd = selProdVenta.value;
+        selProdVenta.innerHTML = `<option value="">-- Elegir perfume del inventario (autocompleta valores) --</option>` +
+          state.productos.map(p => {
+            const vendidosDeEste = state.ventas.filter(v => v.prodId === p.id).length;
+            const stockDisp = Math.max(0, (Math.max(1, parseInt(p.cantidad, 10) || 1)) - vendidosDeEste);
+            return `
+              <option value="${p.id}">
+                ${escapeHTML(p.nombre)} (Disp: ${stockDisp} | Compra: ${formatPEN(p.compra)} | Venta: ${formatPEN(p.venta)})
+              </option>
+            `;
+          }).join('');
+        selProdVenta.value = prevProd;
       } else {
         boxSelectorCat.classList.add('hidden');
       }
 
-      // Validar suma de aportes vs costo total
-      const sumaAportes = round2(calc.aporte1 + calc.aporte2);
-      const diffCompra = round2(sumaAportes - calc.costoTotal);
+      // Cuadre de suma aportada vs costo total
       const alertaCuadre = document.getElementById('alerta-cuadre-compra');
-      const txtSuma = document.getElementById('txt-suma-aportes');
-      txtSuma.textContent = formatPEN(sumaAportes);
-
-      if (Math.abs(diffCompra) < 0.01) {
+      const difCompra = round2(calc.sumaAportes - calc.costoTotal);
+      document.getElementById('txt-suma-aportes').textContent = formatPEN(calc.sumaAportes);
+      if (Math.abs(difCompra) < 0.01) {
         alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between tabular-nums';
         alertaCuadre.firstElementChild.textContent = 'Suma aportada (cuadra exacto):';
       } else {
         alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-between tabular-nums';
-        alertaCuadre.firstElementChild.textContent = diffCompra > 0
-          ? `Suma aportada (+${formatPEN(diffCompra)} sobre costo):`
-          : `Suma aportada (faltan ${formatPEN(Math.abs(diffCompra))}):`;
+        alertaCuadre.firstElementChild.textContent = `Diferencia vs costo (${formatPENConSigno(difCompra)}):`;
       }
 
       // KPIs Superiores
@@ -883,7 +956,6 @@
         kpiEstadoLote.textContent = `Falta recuperar ${formatPEN(Math.abs(calc.gananciaNetaLote))} del capital`;
       }
 
-      // KPI Diferencia de Aporte
       const absDif = Math.abs(calc.diferencialS1);
       const kpiAjuste = document.getElementById('kpi-ajuste-neto');
       kpiAjuste.textContent = formatPEN(absDif);
@@ -891,183 +963,77 @@
       if (absDif < 0.01) {
         document.getElementById('kpi-ajuste-detalle').textContent = 'Aportes nivelados al 50/50 exacto';
       } else if (calc.diferencialS1 > 0) {
-        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s1} por mayor aporte inicial`;
+        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s1} (aportó más en la compra)`;
       } else {
-        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s2} por mayor aporte inicial`;
+        document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${s2} (aportó más en la compra)`;
       }
 
-      // Banner de estado de aportes
+      // Banner estado de aportes
       const bannerAccion = document.getElementById('banner-accion-directa');
-      const txtAccion = document.getElementById('texto-accion-directa');
+      const textoAccion = document.getElementById('texto-accion-directa');
       if (absDif < 0.01) {
         bannerAccion.className = 'rounded-xl p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm flex items-start gap-3';
-        txtAccion.innerHTML = `<strong>Lote 100% nivelado:</strong> Ambos socios aportaron exactamente lo mismo. Cada sol que ingrese se reparte <strong>50% para ${escapeHTML(s1)}</strong> y <strong>50% para ${escapeHTML(s2)}</strong>.`;
+        textoAccion.innerHTML = `<strong>Aportes nivelados al 50/50:</strong> Ambos pusieron <strong>${formatPEN(calc.aporte1)}</strong>. Todo lo recaudado se reparte exactamente mitad y mitad.`;
       } else {
-        const acreedor = calc.diferencialS1 > 0 ? s1 : s2;
-        const deudor = calc.diferencialS1 > 0 ? s2 : s1;
+        const quienAportoMas = calc.diferencialS1 > 0 ? s1 : s2;
         bannerAccion.className = 'rounded-xl p-3.5 bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm flex items-start gap-3';
-        txtAccion.innerHTML = `<strong>Ajuste por diferencia de aporte:</strong> ${escapeHTML(acreedor)} aportó más capital inicial y tiene <strong>${formatPEN(absDif)}</strong> a favor. Al repartir las ventas, ${escapeHTML(acreedor)} recibirá <strong>+${formatPEN(absDif)}</strong> y ${escapeHTML(deudor)} <strong>-${formatPEN(absDif)}</strong> respecto al 50%.`;
+        textoAccion.innerHTML = `<strong>Ajuste automático activo:</strong> ${escapeHTML(quienAportoMas)} aportó <strong>${formatPEN(absDif)}</strong> más de su 50% en la compra, por lo que recuperará esa diferencia primero en el reparto de ventas.`;
       }
 
-      // Tarjetas de Socios
+      // Tarjetas comparativas de socios
+      document.getElementById('card-s1-nombre').textContent = s1;
+      document.getElementById('card-s2-nombre').textContent = s2;
       document.getElementById('card-s1-aporte').textContent = formatPEN(calc.aporte1);
-      document.getElementById('card-s1-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
-      document.getElementById('card-s1-ajuste').textContent = formatPENConSigno(calc.ajusteAplicadoS1);
-      document.getElementById('card-s1-corresponde').textContent = formatPEN(calc.correspondeS1);
-      document.getElementById('card-s1-cobrado').textContent = formatPEN(calc.enManoS1);
-
-      const tagS1 = document.getElementById('card-s1-tag');
-      if (Math.abs(calc.ajusteAplicadoS1) < 0.01) {
-        tagS1.textContent = '50% limpio';
-        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
-      } else if (calc.ajusteAplicadoS1 > 0) {
-        tagS1.textContent = `50% + ${formatPEN(calc.ajusteAplicadoS1)}`;
-        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
-      } else {
-        tagS1.textContent = `50% - ${formatPEN(Math.abs(calc.ajusteAplicadoS1))}`;
-        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
-      }
-
       document.getElementById('card-s2-aporte').textContent = formatPEN(calc.aporte2);
+      document.getElementById('card-s1-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
       document.getElementById('card-s2-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
-      document.getElementById('card-s2-ajuste').textContent = formatPENConSigno(calc.ajusteAplicadoS2);
+      document.getElementById('card-s1-ajuste').textContent = formatPENConSigno(calc.diferencialS1);
+      document.getElementById('card-s2-ajuste').textContent = formatPENConSigno(-calc.diferencialS1);
+      document.getElementById('card-s1-corresponde').textContent = formatPEN(calc.correspondeS1);
       document.getElementById('card-s2-corresponde').textContent = formatPEN(calc.correspondeS2);
+      document.getElementById('card-s1-cobrado').textContent = formatPEN(calc.enManoS1);
       document.getElementById('card-s2-cobrado').textContent = formatPEN(calc.enManoS2);
 
-      const tagS2 = document.getElementById('card-s2-tag');
-      if (Math.abs(calc.ajusteAplicadoS2) < 0.01) {
-        tagS2.textContent = '50% limpio';
-        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
-      } else if (calc.ajusteAplicadoS2 > 0) {
-        tagS2.textContent = `50% + ${formatPEN(calc.ajusteAplicadoS2)}`;
-        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
-      } else {
-        tagS2.textContent = `50% - ${formatPEN(Math.abs(calc.ajusteAplicadoS2))}`;
-        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
-      }
+      document.getElementById('card-s1-tag').textContent = absDif < 0.01 ? '50% limpio' : (calc.diferencialS1 > 0 ? `+${formatPEN(absDif)} ajuste` : `-${formatPEN(absDif)} ajuste`);
+      document.getElementById('card-s2-tag').textContent = absDif < 0.01 ? '50% limpio' : (calc.diferencialS1 < 0 ? `+${formatPEN(absDif)} ajuste` : `-${formatPEN(absDif)} ajuste`);
 
       // Liquidación de caja actual
       const txtCaja = document.getElementById('txt-liquidacion-caja');
-      if (calc.totalRecaudado <= 0 && Math.abs(calc.saldoCajaS1) < 0.01) {
+      if (calc.totalRecaudado <= 0 && absDif < 0.01) {
         txtCaja.innerHTML = 'Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.';
       } else if (Math.abs(calc.saldoCajaS1) < 0.01) {
-        txtCaja.innerHTML = `<span class="text-emerald-400 font-bold">¡Caja cuadrada al céntimo!</span> Ningún socio debe transferir dinero al otro en este momento.`;
+        txtCaja.innerHTML = '<span class="text-emerald-400 font-bold">¡Cuadre perfecto!</span> Cada socio ya tiene en su poder exactamente el efectivo que le corresponde.';
       } else if (calc.saldoCajaS1 > 0) {
-        txtCaja.innerHTML = `<strong>${escapeHTML(s2)}</strong> debe transferir <span class="text-emerald-400 font-extrabold text-base tabular-nums">${formatPEN(calc.saldoCajaS1)}</span> a <strong>${escapeHTML(s1)}</strong> para cuadrar las ventas cobradas hasta hoy.`;
+        txtCaja.innerHTML = `<span class="text-amber-300 font-bold">${escapeHTML(s2)}</span> debe transferir <span class="text-emerald-400 font-extrabold text-base">${formatPEN(calc.saldoCajaS1)}</span> a <span class="text-white font-bold">${escapeHTML(s1)}</span> para igualar la caja.`;
       } else {
-        txtCaja.innerHTML = `<strong>${escapeHTML(s1)}</strong> debe transferir <span class="text-emerald-400 font-extrabold text-base tabular-nums">${formatPEN(Math.abs(calc.saldoCajaS1))}</span> a <strong>${escapeHTML(s2)}</strong> para cuadrar las ventas cobradas hasta hoy.`;
+        txtCaja.innerHTML = `<span class="text-amber-300 font-bold">${escapeHTML(s1)}</span> debe transferir <span class="text-emerald-400 font-extrabold text-base">${formatPEN(Math.abs(calc.saldoCajaS1))}</span> a <span class="text-white font-bold">${escapeHTML(s2)}</span> para igualar la caja.`;
       }
 
-      // Prueba matemática de equidad
-      const beneficioFinalS1 = round2(calc.correspondeS1 - calc.aporte1);
-      const beneficioFinalS2 = round2(calc.correspondeS2 - calc.aporte2);
+      // Prueba de equidad
       document.getElementById('txt-prueba-equidad').innerHTML = `
-        <div class="flex justify-between">
-          <span>Resultado neto ${escapeHTML(s1)}:</span>
-          <span class="font-bold">${formatPENConSigno(beneficioFinalS1)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span>Resultado neto ${escapeHTML(s2)}:</span>
-          <span class="font-bold">${formatPENConSigno(beneficioFinalS2)}</span>
-        </div>
-        <div class="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/80">
-          Ambos obtienen exactamente la misma ganancia o recuperación neta.
-        </div>
+        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(s1)}:</span><strong>${formatPENConSigno(calc.netoFinalS1)}</strong></div>
+        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(s2)}:</span><strong>${formatPENConSigno(calc.netoFinalS2)}</strong></div>
+        <div class="text-[11px] text-emerald-800 pt-1 border-t border-emerald-200/80">Ambos obtienen exactamente la misma ganancia o recuperación neta.</div>
       `;
 
+      // Stock en ventas
+      document.getElementById('badge-stock-ventas').textContent =
+        `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
+
+      renderizarTablaVentas(calc, s1, s2);
       renderizarProductos(calc);
-      renderizarVentas(calc);
-
-      if (window.lucide) {
-        lucide.createIcons();
-      }
+      if (window.lucide) lucide.createIcons();
     }
 
-    function renderizarProductos(calc) {
-      const tbody = document.getElementById('tabla-productos-body');
-      const tfoot = document.getElementById('tabla-productos-foot');
-
-      if (state.productos.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">
-              No hay productos en el inventario. Usa el formulario de la izquierda para agregar productos con su valor de compra y valor de venta.
-            </td>
-          </tr>
-        `;
-        tfoot.innerHTML = '';
-        return;
-      }
-
-      let gananciaProyectadaTotal = 0;
-
-      tbody.innerHTML = state.productos.map(p => {
-        const cant = Math.max(1, parseInt(p.cantidad, 10) || 1);
-        const compra = Number(p.compra) || 0;
-        const venta = Number(p.venta) || 0;
-        const gananciaUnit = round2(venta - compra);
-        gananciaProyectadaTotal = round2(gananciaProyectadaTotal + gananciaUnit * cant);
-
-        return `
-          <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3 px-3.5 font-semibold text-slate-800">${escapeHTML(p.nombre)}</td>
-            <td class="py-3 px-3.5 text-center tabular-nums font-medium text-slate-700">${cant}</td>
-            <td class="py-3 px-3.5 text-right tabular-nums text-slate-700">${formatPEN(compra)}</td>
-            <td class="py-3 px-3.5 text-right tabular-nums font-bold text-slate-900">${formatPEN(venta)}</td>
-            <td class="py-3 px-3.5 text-right tabular-nums font-semibold ${gananciaUnit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-              ${formatPENConSigno(gananciaUnit)}
-            </td>
-            <td class="py-3 px-3.5 text-center">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="usarProductoEnVentaDirecto('${p.id}')" title="Registrar venta de este producto"
-                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer">
-                  Vender
-                </button>
-                <button type="button" onclick="editarProducto('${p.id}')" title="Editar producto"
-                  class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button type="button" onclick="eliminarProducto('${p.id}')" title="Eliminar producto"
-                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-3 px-3.5 text-slate-600">Totales Inventario</td>
-          <td class="py-3 px-3.5 text-center text-slate-900">${calc.catUnidades}</td>
-          <td class="py-3 px-3.5 text-right text-slate-800">${formatPEN(calc.catTotalCompra)}</td>
-          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.catTotalVenta)}</td>
-          <td class="py-3 px-3.5 text-right ${gananciaProyectadaTotal >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-            ${formatPENConSigno(gananciaProyectadaTotal)}
-          </td>
-          <td></td>
-        </tr>
-      `;
-    }
-
-    function renderizarVentas(calc) {
-      const badgeStock = document.getElementById('badge-stock-ventas');
-      badgeStock.textContent = `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
-      badgeStock.className = calc.unidadesRestantes === 0
-        ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 tabular-nums'
-        : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 tabular-nums';
-
+    function renderizarTablaVentas(calc, s1, s2) {
       const tbody = document.getElementById('tabla-ventas-body');
       const tfoot = document.getElementById('tabla-ventas-foot');
-      const s1 = state.socio1.trim() || 'Socio 1';
-      const s2 = state.socio2.trim() || 'Socio 2';
 
       if (state.ventas.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">
-              Aún no hay ventas registradas. Usa el formulario superior para agregar la primera venta.
+              Aún no hay ventas registradas. Agrega tu primera venta arriba para calcular el reparto.
             </td>
           </tr>
         `;
@@ -1075,38 +1041,29 @@
         return;
       }
 
-      let sumaGananciaRef = 0;
-
       tbody.innerHTML = state.ventas.map((v, idx) => {
         const precio = Number(v.precio) || 0;
-        const costoRef = v.costoRef !== '' && v.costoRef !== null && !isNaN(Number(v.costoRef))
+        const cRef = v.costoRef !== '' && v.costoRef !== null && !isNaN(Number(v.costoRef))
           ? Number(v.costoRef)
           : calc.costoPromedio;
-        const gananciaRef = round2(precio - costoRef);
-        sumaGananciaRef = round2(sumaGananciaRef + gananciaRef);
-
-        let badgeCobrador = '';
-        if (v.cobrador === 'socio1') {
-          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">${escapeHTML(s1)}</span>`;
-        } else if (v.cobrador === 'socio2') {
-          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-purple-50 text-purple-700 border border-purple-200">${escapeHTML(s2)}</span>`;
-        } else {
-          badgeCobrador = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Caja 50/50</span>`;
-        }
+        const gananciaItem = round2(precio - cRef);
+        const badgeCobrador = v.cobrador === 'socio1'
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">${escapeHTML(s1)}</span>`
+          : v.cobrador === 'socio2'
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700">${escapeHTML(s2)}</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">Caja común</span>`;
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3 px-3.5 text-slate-400 font-medium tabular-nums">${idx + 1}</td>
+            <td class="py-3 px-3.5 text-slate-400 tabular-nums">${idx + 1}</td>
             <td class="py-3 px-3.5">
               <div class="font-semibold text-slate-800">${escapeHTML(v.nombre)}</div>
-              <div class="text-[11px] text-slate-400">
-                Valor compra: ${formatPEN(costoRef)}${v.nota ? ' • ' + escapeHTML(v.nota) : ''}
-              </div>
+              ${v.nota ? `<div class="text-[11px] text-slate-400">${escapeHTML(v.nota)}</div>` : ''}
             </td>
             <td class="py-3 px-3.5">${badgeCobrador}</td>
             <td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(precio)}</td>
-            <td class="py-3 px-3.5 text-right hidden sm:table-cell tabular-nums ${gananciaRef >= 0 ? 'text-emerald-700 font-medium' : 'text-rose-600'}">
-              ${formatPENConSigno(gananciaRef)}
+            <td class="py-3 px-3.5 text-right hidden sm:table-cell tabular-nums font-semibold ${gananciaItem >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+              ${formatPENConSigno(gananciaItem)}
             </td>
             <td class="py-3 px-3.5 text-center">
               <div class="inline-flex items-center gap-1">
@@ -1126,10 +1083,108 @@
 
       tfoot.innerHTML = `
         <tr>
-          <td colspan="3" class="py-3 px-3.5 text-slate-600">Total (${state.ventas.length} ventas)</td>
+          <td colspan="3" class="py-3 px-3.5 text-slate-600">Total Recaudado (${calc.unidadesVendidas} ventas)</td>
           <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.totalRecaudado)}</td>
-          <td class="py-3 px-3.5 text-right hidden sm:table-cell ${sumaGananciaRef >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-            ${formatPENConSigno(sumaGananciaRef)}
+          <td class="py-3 px-3.5 text-right hidden sm:table-cell ${calc.gananciaSobreVendido >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+            ${formatPENConSigno(calc.gananciaSobreVendido)}
+          </td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    function renderizarProductos(calc) {
+      const tbody = document.getElementById('tabla-productos-body');
+      const tfoot = document.getElementById('tabla-productos-foot');
+      const lblModelos = document.getElementById('lbl-total-modelos');
+      if (lblModelos) lblModelos.textContent = state.productos.length;
+
+      const inputBuscar = document.getElementById('buscar-inventario');
+      const filtro = inputBuscar ? inputBuscar.value.trim().toLowerCase() : '';
+
+      if (state.productos.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-400">
+              No hay perfumes en el inventario. Usa el formulario de la izquierda para agregar todos los que desees con su valor de compra y valor de venta.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const productosFiltrados = filtro
+        ? state.productos.filter(p => p.nombre.toLowerCase().includes(filtro))
+        : state.productos;
+
+      if (productosFiltrados.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 px-4 text-center text-xs sm:text-sm text-slate-400">
+              No se encontraron perfumes que coincidan con "${escapeHTML(filtro)}".
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let gananciaProyectadaTotal = 0;
+
+      tbody.innerHTML = productosFiltrados.map(p => {
+        const cantTotal = Math.max(1, parseInt(p.cantidad, 10) || 1);
+        const vendidosDeEste = state.ventas.filter(v => v.prodId === p.id).length;
+        const stockDisp = Math.max(0, cantTotal - vendidosDeEste);
+        const compra = Number(p.compra) || 0;
+        const venta = Number(p.venta) || 0;
+        const gananciaUnit = round2(venta - compra);
+        gananciaProyectadaTotal = round2(gananciaProyectadaTotal + gananciaUnit * cantTotal);
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3.5">
+              <div class="font-semibold text-slate-800">${escapeHTML(p.nombre)}</div>
+              ${vendidosDeEste > 0 ? `<div class="text-[11px] text-emerald-700">${vendidosDeEste} vendido(s)</div>` : ''}
+            </td>
+            <td class="py-3 px-3.5 text-center tabular-nums">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${stockDisp > 0 ? 'bg-slate-100 text-slate-800' : 'bg-rose-100 text-rose-700'}">
+                ${stockDisp} / ${cantTotal}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 text-right tabular-nums text-slate-700">${formatPEN(compra)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums font-bold text-slate-900">${formatPEN(venta)}</td>
+            <td class="py-3 px-3.5 text-right tabular-nums font-semibold ${gananciaUnit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+              ${formatPENConSigno(gananciaUnit)}
+            </td>
+            <td class="py-3 px-3.5 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="usarProductoEnVentaDirecto('${p.id}')" title="Registrar venta de este perfume"
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer">
+                  Vender
+                </button>
+                <button type="button" onclick="editarProducto('${p.id}')" title="Editar perfume"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="eliminarProducto('${p.id}')" title="Eliminar perfume"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-3.5 text-slate-600">Totales Inventario (${state.productos.length} modelos)</td>
+          <td class="py-3 px-3.5 text-center text-slate-900">${calc.catUnidades} unid.</td>
+          <td class="py-3 px-3.5 text-right text-slate-800">${formatPEN(calc.catTotalCompra)}</td>
+          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.catTotalVenta)}</td>
+          <td class="py-3 px-3.5 text-right ${gananciaProyectadaTotal >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+            ${formatPENConSigno(gananciaProyectadaTotal)}
           </td>
           <td></td>
         </tr>
@@ -1137,49 +1192,15 @@
     }
 
     // =========================================================================
-    // ACCIONES DE CONFIGURACIÓN, INVENTARIO DE PRODUCTOS Y VENTAS
+    // GESTIÓN DE PRODUCTOS DEL INVENTARIO
     // =========================================================================
-    function poblarInputsDesdeEstado() {
-      document.getElementById('input-socio1').value = state.socio1;
-      document.getElementById('input-socio2').value = state.socio2;
-      document.getElementById('input-costo-total').value = state.costoTotal;
-      document.getElementById('input-unidades-total').value = state.unidadesTotal;
-      document.getElementById('input-aporte1').value = state.aporte1;
-      document.getElementById('input-aporte2').value = state.aporte2;
-    }
-
-    function actualizarConfig() {
-      state.socio1 = document.getElementById('input-socio1').value;
-      state.socio2 = document.getElementById('input-socio2').value;
-      state.costoTotal = parseFloat(document.getElementById('input-costo-total').value) || 0;
-      state.unidadesTotal = parseInt(document.getElementById('input-unidades-total').value, 10) || 1;
-      state.aporte1 = parseFloat(document.getElementById('input-aporte1').value) || 0;
-      state.aporte2 = parseFloat(document.getElementById('input-aporte2').value) || 0;
-
-      guardarEstado();
-      renderizarTodo();
-    }
-
-    function igualarAportesMitad() {
-      const total = parseFloat(document.getElementById('input-costo-total').value) || 0;
-      const mitad = round2(total / 2);
-      state.aporte1 = mitad;
-      state.aporte2 = round2(total - mitad);
-      document.getElementById('input-aporte1').value = state.aporte1;
-      document.getElementById('input-aporte2').value = state.aporte2;
-      guardarEstado();
-      renderizarTodo();
-      mostrarToast(`Aportes divididos 50/50: ${formatPEN(mitad)} cada uno`);
-    }
-
-    // --- Gestión del Inventario de Productos ---
     function guardarProducto(event) {
       event.preventDefault();
       const editId = document.getElementById('prod-edit-id').value;
       const nombre = document.getElementById('prod-nombre').value.trim();
       const compra = parseFloat(document.getElementById('prod-compra').value);
       const venta = parseFloat(document.getElementById('prod-venta').value);
-      const cantidad = parseInt(document.getElementById('prod-cantidad').value, 10) || 1;
+      const cantidad = Math.max(1, parseInt(document.getElementById('prod-cantidad').value, 10) || 1);
 
       if (!nombre || isNaN(compra) || compra < 0 || isNaN(venta) || venta < 0) {
         mostrarToast('Completa el nombre, valor de compra y valor de venta válidos', 'error');
@@ -1194,24 +1215,24 @@
             nombre,
             compra: round2(compra),
             venta: round2(venta),
-            cantidad: Math.max(1, cantidad)
+            cantidad
           };
         }
         cancelarEdicionProducto();
-        mostrarToast('Producto actualizado en el inventario');
+        mostrarToast('Perfume actualizado en el inventario');
       } else {
         state.productos.push({
           id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           nombre,
           compra: round2(compra),
           venta: round2(venta),
-          cantidad: Math.max(1, cantidad)
+          cantidad
         });
         document.getElementById('prod-nombre').value = '';
         document.getElementById('prod-compra').value = '';
         document.getElementById('prod-venta').value = '';
         document.getElementById('prod-cantidad').value = '1';
-        mostrarToast(`Producto agregado al inventario: ${nombre}`);
+        mostrarToast(`Perfume agregado al inventario: ${nombre}`);
       }
 
       guardarEstado();
@@ -1228,10 +1249,9 @@
       document.getElementById('prod-venta').value = prod.venta;
       document.getElementById('prod-cantidad').value = prod.cantidad || 1;
 
-      document.getElementById('titulo-form-producto').textContent = 'Editando Producto del Inventario';
+      document.getElementById('titulo-form-producto').textContent = 'Editando Perfume';
       document.getElementById('btn-cancelar-edicion-prod').classList.remove('hidden');
-      const btnSubmit = document.getElementById('btn-submit-producto');
-      btnSubmit.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>`;
+      document.getElementById('btn-submit-producto').innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>`;
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1242,10 +1262,9 @@
       document.getElementById('prod-venta').value = '';
       document.getElementById('prod-cantidad').value = '1';
 
-      document.getElementById('titulo-form-producto').textContent = 'Agregar al Inventario';
+      document.getElementById('titulo-form-producto').textContent = 'Agregar Perfume al Inventario';
       document.getElementById('btn-cancelar-edicion-prod').classList.add('hidden');
-      const btnSubmit = document.getElementById('btn-submit-producto');
-      btnSubmit.innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>`;
+      document.getElementById('btn-submit-producto').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>`;
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1256,29 +1275,12 @@
       state.productos = state.productos.filter(p => p.id !== id);
       guardarEstado();
       renderizarTodo();
-      mostrarToast('Producto eliminado del inventario');
-    }
-
-    function sincronizarLoteDesdeCatalogo() {
-      if (state.productos.length === 0) {
-        mostrarToast('Primero agrega productos en el inventario', 'error');
-        return;
-      }
-      const calc = calcularLiquidacion();
-      state.costoTotal = calc.catTotalCompra;
-      state.unidadesTotal = calc.catUnidades;
-      const mitad = round2(calc.catTotalCompra / 2);
-      state.aporte1 = mitad;
-      state.aporte2 = round2(calc.catTotalCompra - mitad);
-
-      poblarInputsDesdeEstado();
-      guardarEstado();
-      renderizarTodo();
-      mostrarToast(`Valor de compra aplicado al lote: ${calc.catUnidades} unid. por ${formatPEN(calc.catTotalCompra)} (50/50)`);
+      mostrarToast('Perfume eliminado del inventario');
     }
 
     function seleccionarProductoEnVenta() {
       const id = document.getElementById('venta-select-producto').value;
+      document.getElementById('venta-prod-id').value = id || '';
       if (!id) return;
       const prod = state.productos.find(p => p.id === id);
       if (!prod) return;
@@ -1294,17 +1296,21 @@
 
       cambiarPestana('ventas');
       document.getElementById('venta-select-producto').value = prod.id;
+      document.getElementById('venta-prod-id').value = prod.id;
       document.getElementById('venta-nombre').value = prod.nombre;
       document.getElementById('venta-precio').value = prod.venta;
       document.getElementById('venta-costo-ref').value = prod.compra;
       document.getElementById('form-venta').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      mostrarToast(`Producto cargado en el formulario de venta: ${prod.nombre}`);
+      mostrarToast(`Perfume cargado en el formulario de venta: ${prod.nombre}`);
     }
 
-    // --- Gestión de Ventas ---
+    // =========================================================================
+    // GESTIÓN DE VENTAS
+    // =========================================================================
     function guardarVenta(event) {
       event.preventDefault();
       const editId = document.getElementById('venta-edit-id').value;
+      const prodId = document.getElementById('venta-prod-id').value || '';
       const nombre = document.getElementById('venta-nombre').value.trim();
       const precio = parseFloat(document.getElementById('venta-precio').value);
       const cobrador = document.getElementById('venta-cobrador').value;
@@ -1322,6 +1328,7 @@
         if (idx !== -1) {
           state.ventas[idx] = {
             ...state.ventas[idx],
+            prodId,
             nombre,
             precio: round2(precio),
             cobrador,
@@ -1330,10 +1337,11 @@
           };
         }
         cancelarEdicionVenta();
-        mostrarToast('Venta actualizada correctamente');
+        mostrarToast('Venta actualizada y guardada');
       } else {
         state.ventas.push({
           id: 'venta_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          prodId,
           nombre,
           precio: round2(precio),
           cobrador,
@@ -1341,12 +1349,13 @@
           nota
         });
         document.getElementById('venta-edit-id').value = '';
+        document.getElementById('venta-prod-id').value = '';
         document.getElementById('venta-select-producto').value = '';
         document.getElementById('venta-nombre').value = '';
         document.getElementById('venta-precio').value = '';
         document.getElementById('venta-costo-ref').value = '';
         document.getElementById('venta-nota').value = '';
-        mostrarToast(`Venta registrada: ${nombre} (${formatPEN(precio)})`);
+        mostrarToast(`Venta registrada y guardada: ${nombre} (${formatPEN(precio)})`);
       }
 
       guardarEstado();
@@ -1358,6 +1367,8 @@
       if (!venta) return;
 
       document.getElementById('venta-edit-id').value = venta.id;
+      document.getElementById('venta-prod-id').value = venta.prodId || '';
+      document.getElementById('venta-select-producto').value = venta.prodId || '';
       document.getElementById('venta-nombre').value = venta.nombre;
       document.getElementById('venta-precio').value = venta.precio;
       document.getElementById('venta-cobrador').value = venta.cobrador;
@@ -1373,6 +1384,7 @@
 
     function cancelarEdicionVenta() {
       document.getElementById('venta-edit-id').value = '';
+      document.getElementById('venta-prod-id').value = '';
       document.getElementById('venta-select-producto').value = '';
       document.getElementById('venta-nombre').value = '';
       document.getElementById('venta-precio').value = '';
