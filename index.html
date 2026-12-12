@@ -831,20 +831,48 @@
     }
 
     function parsearFirebaseConfigTexto(texto) {
-      const limpio = texto.trim();
-      const inicio = limpio.indexOf('{');
-      const fin = limpio.lastIndexOf('}');
-      if (inicio === -1 || fin === -1) return null;
-      const bloque = limpio.slice(inicio, fin + 1);
+      const limpio = texto
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*$/gm, '')
+        .trim();
+
+      // Busca específicamente el objeto después de "firebaseConfig =" si pegaron todo el snippet
+      const matchConfig = limpio.match(/firebaseConfig\s*=\s*(\{[\s\S]*?\})/);
+      let bloque = matchConfig ? matchConfig[1] : null;
+
+      if (!bloque) {
+        const inicio = limpio.indexOf('{');
+        const fin = limpio.lastIndexOf('}');
+        if (inicio === -1 || fin === -1 || fin <= inicio) return null;
+        bloque = limpio.slice(inicio, fin + 1);
+      }
+
       try {
         return JSON.parse(bloque);
       } catch (e) {
-        // Permite formato objeto JS sin comillas en las claves (ej. apiKey: "...")
+        // Convierte objeto JS estándar de Firebase (con claves sin comillas y comillas simples/dobles) a JSON válido
         const jsonNormalizado = bloque
           .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
           .replace(/'/g, '"')
           .replace(/,\s*}/g, '}');
         return JSON.parse(jsonNormalizado);
+      }
+    }
+
+    function guardarConfigNube() {
+      const raw = document.getElementById('input-firebase-config').value;
+      try {
+        const cfg = parsearFirebaseConfigTexto(raw);
+        if (!cfg || !cfg.projectId || !cfg.apiKey) {
+          mostrarToast('No se encontró apiKey o projectId. Copia el bloque firebaseConfig completo desde Firebase.', 'error');
+          return;
+        }
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+        cerrarModalNube();
+        iniciarConexionNube(cfg);
+        mostrarToast('Conectando con la nube compartida...');
+      } catch (e) {
+        mostrarToast('No se pudo leer el código. Asegúrate de copiar desde "const firebaseConfig = {" hasta "};".', 'error');
       }
     }
 
