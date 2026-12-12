@@ -38,38 +38,54 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- Barra superior -->
+  <!-- Barra superior limpia y ordenada -->
   <header class="bg-white border-b border-slate-200 relative z-20 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Identidad -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <i data-lucide="calculator" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Control de Lote y Ventas 50/50</h1>
-          <p class="text-xs text-slate-500">Inventario (valor de compra y venta), ventas y reparto 50/50 • Moneda: Soles (S/)</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Control de Lote y Ventas 50/50</h1>
+            <span id="badge-estado-nube-pill" onclick="abrirModalNube()" title="Estado de sincronización en nube" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">
+              <span id="dot-nube" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span id="txt-btn-nube">Conectando...</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Inventario (valor de compra y venta), ventas y reparto 50/50 • Moneda: Soles (S/)</p>
         </div>
       </div>
 
-      <!-- Acciones rápidas -->
+      <!-- Barra de acciones ordenada -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="abrirModalNube()" id="btn-estado-nube" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">
-          <span id="dot-nube" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="txt-btn-nube">Conectando Nube...</span>
+        <!-- Botón de Acceso Admin (2 usuarios) / Modo Solo Lectura -->
+        <button type="button" onclick="abrirModalAcceso()" id="btn-acceso-admin" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span id="txt-acceso-admin">Solo Lectura • Entrar</span>
         </button>
-        <button type="button" onclick="guardarCambiosManual()" id="btn-guardar-cambios" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm cursor-pointer">
+
+        <!-- Botón Guardar (solo visible para los 2 admins) -->
+        <button type="button" onclick="guardarCambiosManual()" id="btn-guardar-cambios" class="hidden solo-admin inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm cursor-pointer">
           <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
-          <span>Guardar cambios</span>
+          <span>Guardar</span>
         </button>
+
+        <!-- Copiar resumen WhatsApp -->
         <button type="button" onclick="copiarResumenWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
           <i data-lucide="share-2" class="w-4 h-4"></i>
-          <span>Copiar resumen WhatsApp</span>
+          <span>Resumen WhatsApp</span>
         </button>
+
+        <!-- Exportar CSV -->
         <button type="button" onclick="exportarCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Exportar CSV</span>
+          <span>CSV</span>
         </button>
-        <div class="relative inline-block">
+
+        <!-- Menú Reiniciar (solo visible para los 2 admins) -->
+        <div class="relative inline-block hidden solo-admin" id="wrapper-menu-reset">
           <button type="button" onclick="toggleMenuReset()" id="btn-menu-reset" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Reiniciar</span>
@@ -98,22 +114,29 @@
   <!-- Contenido principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Navegación por pestañas -->
-    <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
-      <button type="button" id="tab-btn-ventas" onclick="cambiarPestana('ventas')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
-        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-        <span>Ventas y Liquidación 50/50</span>
-      </button>
-      <button type="button" id="tab-btn-productos" onclick="cambiarPestana('productos')"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
-        <i data-lucide="boxes" class="w-4 h-4"></i>
-        <span>Inventario (Valor Compra y Venta)</span>
-        <span id="badge-tab-productos" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
-      </button>
+    <!-- Sub-barra superior: Pestañas + Aviso discreto de modo lectura -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
+        <button type="button" id="tab-btn-ventas" onclick="cambiarPestana('ventas')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Ventas y Liquidación 50/50</span>
+        </button>
+        <button type="button" id="tab-btn-productos" onclick="cambiarPestana('productos')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          <i data-lucide="boxes" class="w-4 h-4"></i>
+          <span>Inventario</span>
+          <span id="badge-tab-productos" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
+        </button>
+      </div>
+
+      <div id="banner-solo-lectura" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 shadow-xs">
+        <i data-lucide="eye" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span>Modo visualización. <button type="button" onclick="abrirModalAcceso()" class="font-bold text-emerald-700 hover:underline cursor-pointer">Inicia sesión</button> para editar.</span>
+      </div>
     </div>
 
-    <!-- Tarjetas superiores de métricas clave -->
+    <!-- Tarjetas superiores de métricas clave (4 columnas limpias como el diseño original) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
@@ -181,7 +204,7 @@
     <!-- ===================================================================== -->
     <div id="vista-ventas" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- COLUMNA IZQUIERDA: Configuración del Lote -->
+      <!-- COLUMNA IZQUIERDA (5 cols): Configuración del Lote -->
       <div class="lg:col-span-5 space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
@@ -196,13 +219,13 @@
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Socio 1</label>
-                <input type="text" id="input-socio1" oninput="actualizarConfig()" placeholder="Tú"
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                <input type="text" id="input-socio1" oninput="actualizarConfig()" placeholder="Fabricio"
+                  class="campo-editable w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Socio 2</label>
                 <input type="text" id="input-socio2" oninput="actualizarConfig()" placeholder="Socio"
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                  class="campo-editable w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
               </div>
             </div>
 
@@ -210,16 +233,16 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Costo Total Compra (S/)</label>
                 <input type="number" step="0.01" min="0" id="input-costo-total" oninput="actualizarConfig()"
-                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                  class="campo-editable w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Unidades Compradas</label>
                 <input type="number" step="1" min="1" id="input-unidades-total" oninput="actualizarConfig()"
-                  class="w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                  class="campo-editable w-full px-3 py-2 text-sm font-semibold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
               </div>
             </div>
 
-            <div id="box-sync-catalogo" class="hidden rounded-xl p-3 bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-2">
+            <div id="box-sync-catalogo" class="hidden solo-admin rounded-xl p-3 bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-2">
               <div class="text-xs text-blue-900">
                 <span class="font-semibold">Inventario:</span> <span id="txt-resumen-catalogo">0 unid. • S/ 0.00</span>
               </div>
@@ -231,20 +254,20 @@
             <div class="pt-2 border-t border-slate-100">
               <div class="flex items-center justify-between mb-2">
                 <label class="text-xs font-semibold text-slate-700">Dinero puesto en la compra (S/)</label>
-                <button type="button" onclick="igualarAportesMitad()" class="text-[11px] font-medium text-emerald-700 hover:text-emerald-800 underline cursor-pointer">
+                <button type="button" onclick="igualarAportesMitad()" class="hidden solo-admin text-[11px] font-medium text-emerald-700 hover:text-emerald-800 underline cursor-pointer">
                   Dividir 50/50 exacto
                 </button>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label id="lbl-aporte-s1" class="block text-[11px] text-slate-500 mb-1">Aporte Tú (S/)</label>
+                  <label id="lbl-aporte-s1" class="block text-[11px] text-slate-500 mb-1">Aporte Fabricio (S/)</label>
                   <input type="number" step="0.01" min="0" id="input-aporte1" oninput="actualizarConfig()"
-                    class="w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                    class="campo-editable w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
                 </div>
                 <div>
                   <label id="lbl-aporte-s2" class="block text-[11px] text-slate-500 mb-1">Aporte Socio (S/)</label>
                   <input type="number" step="0.01" min="0" id="input-aporte2" oninput="actualizarConfig()"
-                    class="w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+                    class="campo-editable w-full px-3 py-2 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition disabled:bg-slate-50 disabled:text-slate-600" />
                 </div>
               </div>
               <div id="alerta-cuadre-compra" class="mt-2 text-xs rounded-xl px-3 py-2 bg-slate-50 text-slate-600 flex items-center justify-between tabular-nums">
@@ -256,7 +279,7 @@
         </div>
       </div>
 
-      <!-- COLUMNA DERECHA: Liquidación y Ventas -->
+      <!-- COLUMNA DERECHA (7 cols): Liquidación y Ventas -->
       <div class="lg:col-span-7 space-y-6">
 
         <!-- 2. Liquidación y Reparto Equitativo -->
@@ -278,11 +301,12 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Tarjeta Socio 1 -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
                   <div>
                     <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Socio 1</span>
-                    <h3 id="card-s1-nombre" class="text-base font-bold text-slate-900">Tú</h3>
+                    <h3 id="card-s1-nombre" class="text-base font-bold text-slate-900">Fabricio</h3>
                   </div>
                   <span id="card-s1-tag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">
                     50% limpio
@@ -313,6 +337,7 @@
                 </div>
               </div>
 
+              <!-- Tarjeta Socio 2 -->
               <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
                   <div>
@@ -384,7 +409,8 @@
           </div>
 
           <div class="p-5 space-y-5">
-            <form id="form-venta" onsubmit="guardarVenta(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+            <!-- Formulario de nueva venta (solo visible para los 2 admins) -->
+            <form id="form-venta" onsubmit="guardarVenta(event)" class="hidden solo-admin bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="titulo-form-venta" class="text-xs font-bold uppercase tracking-wider text-slate-600">Registrar nueva venta</span>
                 <button type="button" id="btn-cancelar-edicion" onclick="cancelarEdicionVenta()" class="hidden text-xs font-medium text-rose-600 hover:underline cursor-pointer">
@@ -419,7 +445,7 @@
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">¿Quién cobró el dinero?</label>
                   <select id="venta-cobrador"
                     class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                    <option value="socio1">Tú (Socio 1)</option>
+                    <option value="socio1">Fabricio (Socio 1)</option>
                     <option value="socio2">Socio (Socio 2)</option>
                     <option value="comun">Caja común (50/50)</option>
                   </select>
@@ -457,7 +483,7 @@
                     <th class="py-3 px-3.5">Cobró</th>
                     <th class="py-3 px-3.5 text-right">Venta</th>
                     <th class="py-3 px-3.5 text-right hidden sm:table-cell">Ganancia</th>
-                    <th class="py-3 px-3.5 text-center">Acciones</th>
+                    <th class="py-3 px-3.5 text-center hidden solo-admin-col">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="tabla-ventas-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -476,7 +502,8 @@
     <div id="vista-productos" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Formulario para agregar al inventario (solo visible para los 2 admins) -->
+        <div id="card-form-inventario" class="hidden solo-admin lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i>
@@ -521,18 +548,19 @@
             </button>
 
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              Puedes ingresar <strong>todos los perfumes que quieras</strong> sin límite. Cada vez que lleguen nuevos lotes o perfumes, agrégalos aquí y presiona <strong>Guardar cambios</strong> arriba.
+              Puedes ingresar <strong>todos los perfumes que quieras</strong> sin límite. Cada vez que lleguen nuevos lotes, agrégalos aquí.
             </p>
           </form>
         </div>
 
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Tabla de inventario (ocupa las 12 columnas en solo lectura y 8 cuando estás logueado) -->
+        <div id="card-tabla-inventario" class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
               <h2 class="font-bold text-slate-800 text-sm sm:text-base">Inventario General (<span id="lbl-total-modelos">0</span> modelos)</h2>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="hidden solo-admin flex-wrap items-center gap-2">
               <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span>Aplicar compra total al lote</span>
@@ -556,7 +584,7 @@
                     <th class="py-3 px-3.5 text-right">Valor Compra</th>
                     <th class="py-3 px-3.5 text-right">Valor Venta</th>
                     <th class="py-3 px-3.5 text-right">Ganancia Unit.</th>
-                    <th class="py-3 px-3.5 text-center">Acciones</th>
+                    <th class="py-3 px-3.5 text-center hidden solo-admin-col">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="tabla-productos-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -585,6 +613,91 @@
   <!-- Contenedor de notificaciones Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+  <!-- Modal de Acceso para los 2 Administradores -->
+  <div id="modal-acceso" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          <h3 id="titulo-modal-acceso" class="font-bold text-slate-900 text-sm sm:text-base">Acceso de Administradores (2 Socios)</h3>
+        </div>
+        <button type="button" onclick="cerrarModalAcceso()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Vista Login (cuando está en Solo Lectura) -->
+      <form id="form-login-admin" onsubmit="iniciarSesionAdmin(event)" class="p-5 space-y-4 text-xs sm:text-sm">
+        <p class="text-slate-600 text-xs">
+          Solo los <strong>2 socios autorizados</strong> pueden agregar perfumes, registrar ventas o modificar montos. Los demás visitantes solo pueden ver.
+        </p>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Selecciona tu Usuario</label>
+          <select id="login-usuario-idx" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="0">Usuario 1 (Fabricio)</option>
+            <option value="1">Usuario 2 (Socio)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Clave / PIN Secreto</label>
+          <input type="password" id="login-pin" required placeholder="Ingresa tu PIN"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold tracking-widest focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalAcceso()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">
+            Desbloquear Edición
+          </button>
+        </div>
+      </form>
+
+      <!-- Vista Gestión de Usuarios y Sesión (cuando ya inició sesión) -->
+      <div id="panel-sesion-activa" class="hidden p-5 space-y-4 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-emerald-700 font-semibold uppercase">Sesión activa</div>
+            <div id="lbl-usuario-activo" class="font-bold text-emerald-950 text-sm">Fabricio</div>
+          </div>
+          <button type="button" onclick="cerrarSesionAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer">
+            Cerrar sesión
+          </button>
+        </div>
+
+        <form onsubmit="guardarCredencialesAdmins(event)" class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="font-bold text-slate-800 text-xs uppercase tracking-wider">Personalizar los 2 Usuarios Autorizados</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre Admin 1</label>
+              <input type="text" id="cfg-admin1-nombre" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Admin 1</label>
+              <input type="text" id="cfg-admin1-pin" required class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre Admin 2</label>
+              <input type="text" id="cfg-admin2-nombre" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Admin 2</label>
+              <input type="text" id="cfg-admin2-pin" required class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            Guardar Nombres y PINs en la Nube
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Configuración de Base de Datos Compartida (Firebase) -->
   <div id="modal-nube" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
@@ -599,7 +712,7 @@
       </div>
       <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
         <p>
-          Proyecto conectado: <strong>ChiquiFragances</strong>. Cualquier perfume o venta que guardes se sincroniza automáticamente con todos los dispositivos que abran este enlace.
+          Proyecto conectado: <strong>ChiquiFragances</strong>. Cualquier perfume o venta que guarden los administradores se actualiza en vivo para todos.
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Configuración <code>firebaseConfig</code>:</label>
@@ -641,10 +754,11 @@
     };
 
     // =========================================================================
-    // ESTADO GLOBAL Y ALMACENAMIENTO LOCAL + NUBE
+    // ESTADO GLOBAL Y CONTROL DE ACCESO (2 ADMINISTRADORES)
     // =========================================================================
     const STORAGE_KEY = 'control_lote_perfumes_5050_v2';
     const CLOUD_CONFIG_KEY = 'control_lote_firebase_cfg_v1';
+    const SESSION_ADMIN_KEY = 'control_lote_admin_session_v1';
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
 
     let dbNube = null;
@@ -652,14 +766,22 @@
     let ignorarSiguienteSnapshot = false;
     let timerGuardadoNube = null;
 
+    function getDefaultAdmins() {
+      return [
+        { nombre: 'Fabricio', pin: '1234' },
+        { nombre: 'Socio', pin: '5678' }
+      ];
+    }
+
     function getDefaultState() {
       return {
-        socio1: 'Tú',
+        socio1: 'Fabricio',
         socio2: 'Socio',
         costoTotal: 783.00,
         unidadesTotal: 8,
         aporte1: 391.50,
         aporte2: 391.50,
+        admins: getDefaultAdmins(),
         productos: [],
         ventas: []
       };
@@ -673,6 +795,7 @@
         return {
           ...getDefaultState(),
           ...parsed,
+          admins: Array.isArray(parsed.admins) && parsed.admins.length === 2 ? parsed.admins : getDefaultAdmins(),
           productos: Array.isArray(parsed.productos) ? parsed.productos : [],
           ventas: Array.isArray(parsed.ventas) ? parsed.ventas : []
         };
@@ -683,6 +806,136 @@
 
     let state = cargarEstado();
     let pestanaActiva = 'ventas';
+    let adminLogueado = sessionStorage.getItem(SESSION_ADMIN_KEY) || localStorage.getItem(SESSION_ADMIN_KEY) || null;
+
+    function esAdmin() {
+      return Boolean(adminLogueado);
+    }
+
+    function verificarPermisoAdmin() {
+      if (!esAdmin()) {
+        mostrarToast('Modo solo lectura: inicia sesión como administrador para editar.', 'error');
+        abrirModalAcceso();
+        return false;
+      }
+      return true;
+    }
+
+    function aplicarPermisosUI() {
+      const autorizado = esAdmin();
+      const btnAcceso = document.getElementById('btn-acceso-admin');
+      const txtAcceso = document.getElementById('txt-acceso-admin');
+      const bannerLectura = document.getElementById('banner-solo-lectura');
+
+      if (autorizado) {
+        btnAcceso.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer';
+        btnAcceso.innerHTML = `<i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i><span id="txt-acceso-admin">Admin: ${escapeHTML(adminLogueado)}</span>`;
+        if (bannerLectura) bannerLectura.classList.add('hidden');
+      } else {
+        btnAcceso.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer';
+        btnAcceso.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span id="txt-acceso-admin">Solo Lectura • Entrar</span>`;
+        if (bannerLectura) bannerLectura.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.solo-admin').forEach(el => {
+        if (autorizado) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.solo-admin-col').forEach(el => {
+        if (autorizado) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.campo-editable').forEach(inp => {
+        inp.disabled = !autorizado;
+      });
+
+      const cardTablaInv = document.getElementById('card-tabla-inventario');
+      if (cardTablaInv) {
+        cardTablaInv.className = autorizado
+          ? 'lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden'
+          : 'lg:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+      }
+
+      lucide.createIcons();
+    }
+
+    function abrirModalAcceso() {
+      const admins = state.admins || getDefaultAdmins();
+      const select = document.getElementById('login-usuario-idx');
+      select.options[0].text = `Usuario 1 (${admins[0].nombre})`;
+      select.options[1].text = `Usuario 2 (${admins[1].nombre})`;
+
+      if (esAdmin()) {
+        document.getElementById('form-login-admin').classList.add('hidden');
+        document.getElementById('panel-sesion-activa').classList.remove('hidden');
+        document.getElementById('lbl-usuario-activo').textContent = adminLogueado;
+        document.getElementById('cfg-admin1-nombre').value = admins[0].nombre;
+        document.getElementById('cfg-admin1-pin').value = admins[0].pin;
+        document.getElementById('cfg-admin2-nombre').value = admins[1].nombre;
+        document.getElementById('cfg-admin2-pin').value = admins[1].pin;
+      } else {
+        document.getElementById('form-login-admin').classList.remove('hidden');
+        document.getElementById('panel-sesion-activa').classList.add('hidden');
+        document.getElementById('login-pin').value = '';
+      }
+      document.getElementById('modal-acceso').classList.remove('hidden');
+    }
+
+    function cerrarModalAcceso() {
+      document.getElementById('modal-acceso').classList.add('hidden');
+    }
+
+    function iniciarSesionAdmin(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('login-usuario-idx').value, 10) || 0;
+      const pinIngresado = document.getElementById('login-pin').value.trim();
+      const admins = state.admins || getDefaultAdmins();
+      const adminElegido = admins[idx];
+
+      if (adminElegido && pinIngresado === String(adminElegido.pin)) {
+        adminLogueado = adminElegido.nombre;
+        localStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
+        sessionStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
+        cerrarModalAcceso();
+        aplicarPermisosUI();
+        renderizarTodo();
+        mostrarToast(`Bienvenido, ${adminLogueado}. Modo edición activado.`);
+      } else {
+        mostrarToast('PIN incorrecto. Verifica tu clave de administrador.', 'error');
+      }
+    }
+
+    function cerrarSesionAdmin() {
+      adminLogueado = null;
+      localStorage.removeItem(SESSION_ADMIN_KEY);
+      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+      cerrarModalAcceso();
+      aplicarPermisosUI();
+      renderizarTodo();
+      mostrarToast('Sesión cerrada. Cambiado a modo solo lectura.');
+    }
+
+    function guardarCredencialesAdmins(e) {
+      e.preventDefault();
+      if (!verificarPermisoAdmin()) return;
+      const n1 = document.getElementById('cfg-admin1-nombre').value.trim() || 'Fabricio';
+      const p1 = document.getElementById('cfg-admin1-pin').value.trim() || '1234';
+      const n2 = document.getElementById('cfg-admin2-nombre').value.trim() || 'Socio';
+      const p2 = document.getElementById('cfg-admin2-pin').value.trim() || '5678';
+
+      state.admins = [
+        { nombre: n1, pin: p1 },
+        { nombre: n2, pin: p2 }
+      ];
+      adminLogueado = n1;
+      localStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
+      guardarEstado(true);
+      cerrarModalAcceso();
+      aplicarPermisosUI();
+      mostrarToast('Usuarios y PINs actualizados en la nube');
+    }
 
     function guardarEstado(mostrarConfirmacion = false) {
       try {
@@ -706,21 +959,23 @@
           ignorarSiguienteSnapshot = true;
           await dbNube.doc(CLOUD_DOC_PATH).set({
             ...state,
+            actualizadoPor: adminLogueado || 'Admin',
             actualizadoEn: new Date().toISOString()
           });
           actualizarFooterGuardado(true);
           if (notificar) {
-            mostrarToast('Guardado y sincronizado en la nube para todos');
+            mostrarToast('Guardado y sincronizado en vivo para todos');
           }
         } catch (err) {
           console.error(err);
           ignorarSiguienteSnapshot = false;
-          mostrarToast('Error al sincronizar con Firebase. Verifica que Firestore esté en Modo de Prueba.', 'error');
+          mostrarToast('Error al sincronizar con Firebase. Revisa que Firestore esté en Modo de Prueba.', 'error');
         }
       }, 300);
     }
 
     function guardarCambiosManual() {
+      if (!verificarPermisoAdmin()) return;
       guardarEstado(true);
       const btn = document.getElementById('btn-guardar-cambios');
       if (btn) {
@@ -740,9 +995,9 @@
       const ahora = new Date();
       const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       if (enNube) {
-        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span><span>Sincronizado en vivo para todos (${hora}).</span>`;
+        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Sincronizado en vivo con ChiquiFragances (${hora}).</span>`;
       } else {
-        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Guardado localmente (${hora}).</span>`;
+        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Guardado localmente (${hora}).</span>`;
       }
     }
 
@@ -762,19 +1017,19 @@
     }
 
     function actualizarBadgeNube(conectado) {
-      const btn = document.getElementById('btn-estado-nube');
+      const pill = document.getElementById('badge-estado-nube-pill');
       const dot = document.getElementById('dot-nube');
       const txt = document.getElementById('txt-btn-nube');
-      if (!btn || !dot || !txt) return;
+      if (!pill || !dot || !txt) return;
 
       if (conectado) {
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        txt.textContent = 'En vivo (Compartido)';
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = 'En vivo';
       } else {
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        txt.textContent = 'Conectar Nube';
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        txt.textContent = 'Sin nube';
       }
     }
 
@@ -806,11 +1061,13 @@
             state = {
               ...getDefaultState(),
               ...dataNube,
+              admins: Array.isArray(dataNube.admins) && dataNube.admins.length === 2 ? dataNube.admins : getDefaultAdmins(),
               productos: Array.isArray(dataNube.productos) ? dataNube.productos : [],
               ventas: Array.isArray(dataNube.ventas) ? dataNube.ventas : []
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             poblarInputsDesdeEstado();
+            aplicarPermisosUI();
             renderizarTodo();
             actualizarFooterGuardado(true);
           } else {
@@ -874,6 +1131,7 @@
     }
 
     function guardarConfigNube() {
+      if (!verificarPermisoAdmin()) return;
       const raw = document.getElementById('input-firebase-config').value;
       try {
         const cfg = parsearFirebaseConfigTexto(raw);
@@ -891,6 +1149,7 @@
     }
 
     function desconectarNube() {
+      if (!verificarPermisoAdmin()) return;
       if (unsubscribeNube) {
         unsubscribeNube();
         unsubscribeNube = null;
@@ -967,13 +1226,13 @@
       if (tab === 'ventas') {
         vistaVentas.classList.remove('hidden');
         vistaProductos.classList.add('hidden');
-        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
-        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
       } else {
         vistaVentas.classList.add('hidden');
         vistaProductos.classList.remove('hidden');
-        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
-        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
       }
     }
 
@@ -988,7 +1247,6 @@
       const sumaAportes = aporte1 + aporte2;
       const costoPromedio = costoTotal / unidadesTotal;
 
-      // Totales de inventario
       let invUnidades = 0;
       let invCostoTotal = 0;
       let invVentaTotal = 0;
@@ -1001,7 +1259,6 @@
         invVentaTotal += cant * venta;
       });
 
-      // Totales de ventas
       let totalRecaudado = 0;
       let cobradoS1 = 0;
       let cobradoS2 = 0;
@@ -1019,7 +1276,6 @@
       const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
       const gananciaNetaLote = totalRecaudado - costoTotal;
 
-      // Diferencia de aporte (si un socio puso más dinero en la compra, se le compensa)
       const mitadAportes = sumaAportes / 2;
       const diferencialS1 = aporte1 - mitadAportes;
       const diferencialS2 = aporte2 - mitadAportes;
@@ -1028,11 +1284,8 @@
       const correspondeS1 = mitadVentas + diferencialS1;
       const correspondeS2 = mitadVentas + diferencialS2;
 
-      // Balance de efectivo en manos de cada socio
-      // Cada socio ya tiene cobradoS1 / cobradoS2 + la mitad de la caja común
       const enManoS1 = cobradoS1 + (cobradoComun / 2);
-      const enManoS2 = cobradoS2 + (cobradoComun / 2);
-      const saldoCajaS1 = correspondeS1 - enManoS1; // Positivo: debe recibir; Negativo: debe entregar
+      const saldoCajaS1 = correspondeS1 - enManoS1;
 
       return {
         costoTotal,
@@ -1064,7 +1317,7 @@
     // GESTIÓN DE CONFIGURACIÓN DEL LOTE
     // =========================================================================
     function poblarInputsDesdeEstado() {
-      document.getElementById('input-socio1').value = state.socio1 || 'Tú';
+      document.getElementById('input-socio1').value = state.socio1 || 'Fabricio';
       document.getElementById('input-socio2').value = state.socio2 || 'Socio';
       document.getElementById('input-costo-total').value = state.costoTotal;
       document.getElementById('input-unidades-total').value = state.unidadesTotal;
@@ -1073,7 +1326,11 @@
     }
 
     function actualizarConfig() {
-      state.socio1 = document.getElementById('input-socio1').value.trim() || 'Tú';
+      if (!verificarPermisoAdmin()) {
+        poblarInputsDesdeEstado();
+        return;
+      }
+      state.socio1 = document.getElementById('input-socio1').value.trim() || 'Fabricio';
       state.socio2 = document.getElementById('input-socio2').value.trim() || 'Socio';
       state.costoTotal = Math.max(0, parseFloat(document.getElementById('input-costo-total').value) || 0);
       state.unidadesTotal = Math.max(1, parseInt(document.getElementById('input-unidades-total').value, 10) || 1);
@@ -1085,6 +1342,7 @@
     }
 
     function igualarAportesMitad() {
+      if (!verificarPermisoAdmin()) return;
       const mitad = Number((state.costoTotal / 2).toFixed(2));
       state.aporte1 = mitad;
       state.aporte2 = Number((state.costoTotal - mitad).toFixed(2));
@@ -1095,6 +1353,7 @@
     }
 
     function sincronizarLoteDesdeCatalogo() {
+      if (!verificarPermisoAdmin()) return;
       if (state.productos.length === 0) {
         mostrarToast('Primero agrega productos en la pestaña Inventario', 'error');
         return;
@@ -1117,6 +1376,7 @@
     // =========================================================================
     function guardarProducto(e) {
       e.preventDefault();
+      if (!verificarPermisoAdmin()) return;
       const editId = document.getElementById('prod-edit-id').value;
       const nombre = document.getElementById('prod-nombre').value.trim();
       const precioCompra = Math.max(0, parseFloat(document.getElementById('prod-compra').value) || 0);
@@ -1154,6 +1414,7 @@
     }
 
     function editarProducto(id) {
+      if (!verificarPermisoAdmin()) return;
       const prod = state.productos.find(p => p.id === id);
       if (!prod) return;
       document.getElementById('prod-edit-id').value = prod.id;
@@ -1179,6 +1440,7 @@
     }
 
     function eliminarProducto(id) {
+      if (!verificarPermisoAdmin()) return;
       state.productos = state.productos.filter(p => p.id !== id);
       if (document.getElementById('prod-edit-id').value === id) {
         cancelarEdicionProducto();
@@ -1189,6 +1451,7 @@
     }
 
     function venderDesdeInventario(prodId) {
+      if (!verificarPermisoAdmin()) return;
       const prod = state.productos.find(p => p.id === prodId);
       if (!prod) return;
       cambiarPestana('ventas');
@@ -1221,6 +1484,7 @@
 
     function guardarVenta(e) {
       e.preventDefault();
+      if (!verificarPermisoAdmin()) return;
       const editId = document.getElementById('venta-edit-id').value;
       const prodId = document.getElementById('venta-prod-id').value || '';
       const nombre = document.getElementById('venta-nombre').value.trim();
@@ -1265,6 +1529,7 @@
     }
 
     function editarVenta(id) {
+      if (!verificarPermisoAdmin()) return;
       const v = state.ventas.find(item => item.id === id);
       if (!v) return;
       document.getElementById('venta-edit-id').value = v.id;
@@ -1295,6 +1560,7 @@
     }
 
     function eliminarVenta(id) {
+      if (!verificarPermisoAdmin()) return;
       state.ventas = state.ventas.filter(v => v.id !== id);
       if (document.getElementById('venta-edit-id').value === id) {
         cancelarEdicionVenta();
@@ -1309,12 +1575,11 @@
     // =========================================================================
     function renderizarTodo() {
       const calc = calcularTodo();
+      const autorizado = esAdmin();
 
-      // Badge pestaña productos
       document.getElementById('badge-tab-productos').textContent = calc.invUnidades;
       document.getElementById('lbl-total-modelos').textContent = state.productos.length;
 
-      // Etiquetas de socios
       document.getElementById('lbl-aporte-s1').textContent = `Aporte ${state.socio1} (S/)`;
       document.getElementById('lbl-aporte-s2').textContent = `Aporte ${state.socio2} (S/)`;
 
@@ -1324,7 +1589,6 @@
       selectCobrador.options[1].text = `${state.socio2} (Socio 2)`;
       selectCobrador.value = valorActualCobrador;
 
-      // Alerta de cuadre de aportes vs costo del lote
       const alertaCuadre = document.getElementById('alerta-cuadre-compra');
       const txtSumaAportes = document.getElementById('txt-suma-aportes');
       txtSumaAportes.textContent = formatPEN(calc.sumaAportes);
@@ -1335,9 +1599,8 @@
         alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-between tabular-nums';
       }
 
-      // Banner de sincronización con inventario
       const boxSync = document.getElementById('box-sync-catalogo');
-      if (state.productos.length > 0) {
+      if (autorizado && state.productos.length > 0) {
         boxSync.classList.remove('hidden');
         document.getElementById('txt-resumen-catalogo').textContent =
           `${calc.invUnidades} unid. • Compra: ${formatPEN(calc.invCostoTotal)} • Venta est.: ${formatPEN(calc.invVentaTotal)}`;
@@ -1425,15 +1688,11 @@
         <div class="pt-1 border-t border-emerald-200/80 text-[11px] text-emerald-800">Ambos socios quedan exactamente con el mismo resultado neto.</div>
       `;
 
-      // Stock en registro de ventas
       document.getElementById('badge-stock-ventas').textContent = `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
 
-      // Selector de productos del inventario en el formulario de ventas
       renderizarSelectorProductos();
-
-      // Tablas
-      renderizarTablaVentas(calc);
-      renderizarTablaInventario(calc);
+      renderizarTablaVentas(calc, autorizado);
+      renderizarTablaInventario(calc, autorizado);
 
       lucide.createIcons();
     }
@@ -1460,15 +1719,16 @@
       select.value = valorPrevio;
     }
 
-    function renderizarTablaVentas(calc) {
+    function renderizarTablaVentas(calc, autorizado) {
       const tbody = document.getElementById('tabla-ventas-body');
       const tfoot = document.getElementById('tabla-ventas-foot');
+      const colsTotales = autorizado ? 6 : 5;
 
       if (state.ventas.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-8 px-4 text-center text-xs text-slate-400">
-              Aún no hay ventas registradas. Agrega la primera venta arriba para calcular el reparto.
+            <td colspan="${colsTotales}" class="py-8 px-4 text-center text-xs text-slate-400">
+              Aún no hay ventas registradas.
             </td>
           </tr>
         `;
@@ -1491,6 +1751,19 @@
           badgeCobrador = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Caja común</span>`;
         }
 
+        const celdaAcciones = autorizado ? `
+          <td class="py-3 px-3.5 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="editarVenta('${escapeHTML(v.id)}')" title="Editar" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="eliminarVenta('${escapeHTML(v.id)}')" title="Eliminar" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        ` : '';
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-3.5 text-slate-400 font-medium tabular-nums">${index + 1}</td>
@@ -1503,16 +1776,7 @@
             <td class="py-3 px-3.5 text-right hidden sm:table-cell tabular-nums ${ganancia >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">
               ${formatPENConSigno(ganancia)}
             </td>
-            <td class="py-3 px-3.5 text-center">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="editarVenta('${escapeHTML(v.id)}')" title="Editar" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button type="button" onclick="eliminarVenta('${escapeHTML(v.id)}')" title="Eliminar" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </td>
+            ${celdaAcciones}
           </tr>
         `;
       }).join('');
@@ -1522,15 +1786,16 @@
           <td colspan="3" class="py-3 px-3.5 text-slate-700">TOTAL RECAUDADO (${state.ventas.length} ventas)</td>
           <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.totalRecaudado)}</td>
           <td class="py-3 px-3.5 text-right hidden sm:table-cell ${gananciaAcumulada >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatPENConSigno(gananciaAcumulada)}</td>
-          <td></td>
+          ${autorizado ? '<td></td>' : ''}
         </tr>
       `;
     }
 
-    function renderizarTablaInventario(calc) {
+    function renderizarTablaInventario(calc, autorizado) {
       const tbody = document.getElementById('tabla-productos-body');
       const tfoot = document.getElementById('tabla-productos-foot');
       const filtro = (document.getElementById('buscar-inventario')?.value || '').trim().toLowerCase();
+      const colsTotales = autorizado ? 6 : 5;
 
       const filtrados = filtro
         ? state.productos.filter(p => p.nombre.toLowerCase().includes(filtro))
@@ -1539,9 +1804,9 @@
       if (filtrados.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-10 px-4 text-center text-xs text-slate-400">
+            <td colspan="${colsTotales}" class="py-10 px-4 text-center text-xs text-slate-400">
               ${state.productos.length === 0
-                ? 'Aún no hay perfumes en el inventario. Agrega tus productos en el formulario de la izquierda.'
+                ? 'Aún no hay perfumes en el inventario.'
                 : 'No se encontraron perfumes con ese nombre.'}
             </td>
           </tr>
@@ -1556,6 +1821,22 @@
         const disponibles = Math.max(0, cantTotal - vendidos);
         const gananciaUnit = Number(p.precioVenta) - Number(p.precioCompra);
 
+        const celdaAcciones = autorizado ? `
+          <td class="py-3 px-3.5 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" onclick="venderDesdeInventario('${escapeHTML(p.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer">
+                Vender
+              </button>
+              <button type="button" onclick="editarProducto('${escapeHTML(p.id)}')" title="Editar" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="eliminarProducto('${escapeHTML(p.id)}')" title="Eliminar" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        ` : '';
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-3.5 font-semibold text-slate-800">${escapeHTML(p.nombre)}</td>
@@ -1569,19 +1850,7 @@
             <td class="py-3 px-3.5 text-right tabular-nums ${gananciaUnit >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">
               ${formatPENConSigno(gananciaUnit)}
             </td>
-            <td class="py-3 px-3.5 text-center">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="venderDesdeInventario('${escapeHTML(p.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer">
-                  Vender
-                </button>
-                <button type="button" onclick="editarProducto('${escapeHTML(p.id)}')" title="Editar" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition cursor-pointer">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button type="button" onclick="eliminarProducto('${escapeHTML(p.id)}')" title="Eliminar" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </td>
+            ${celdaAcciones}
           </tr>
         `;
       }).join('');
@@ -1593,7 +1862,7 @@
           <td class="py-3 px-3.5 text-right text-slate-700">${formatPEN(calc.invCostoTotal)}</td>
           <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.invVentaTotal)}</td>
           <td class="py-3 px-3.5 text-right text-emerald-700">${formatPENConSigno(calc.invVentaTotal - calc.invCostoTotal)}</td>
-          <td></td>
+          ${autorizado ? '<td></td>' : ''}
         </tr>
       `;
     }
@@ -1657,7 +1926,12 @@
     }
 
     function cargarEjemploInicial() {
-      state = getDefaultState();
+      if (!verificarPermisoAdmin()) return;
+      const adminsActuales = state.admins || getDefaultAdmins();
+      state = {
+        ...getDefaultState(),
+        admins: adminsActuales
+      };
       cancelarEdicionVenta();
       cancelarEdicionProducto();
       poblarInputsDesdeEstado();
@@ -1667,13 +1941,15 @@
     }
 
     function limpiarNuevoLote() {
+      if (!verificarPermisoAdmin()) return;
       state = {
-        socio1: state.socio1 || 'Tú',
+        socio1: state.socio1 || 'Fabricio',
         socio2: state.socio2 || 'Socio',
         costoTotal: 0,
         unidadesTotal: 1,
         aporte1: 0,
         aporte2: 0,
+        admins: state.admins || getDefaultAdmins(),
         productos: [],
         ventas: []
       };
@@ -1690,6 +1966,7 @@
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       poblarInputsDesdeEstado();
+      aplicarPermisosUI();
       renderizarTodo();
       actualizarFooterGuardado(false);
 
