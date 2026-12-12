@@ -53,6 +53,10 @@
 
       <!-- Acciones rápidas -->
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="abrirModalNube()" id="btn-estado-nube" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">
+          <span id="dot-nube" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="txt-btn-nube">Sincronización Nube</span>
+        </button>
         <button type="button" onclick="guardarCambiosManual()" id="btn-guardar-cambios" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm cursor-pointer">
           <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
           <span>Guardar cambios</span>
@@ -581,11 +585,88 @@
   <!-- Contenedor de notificaciones Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+  <!-- Modal de Configuración de Base de Datos Compartida (Firebase) -->
+  <div id="modal-nube" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-blue-600"></i>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">Sincronización Compartida en Tiempo Real</h3>
+        </div>
+        <button type="button" onclick="cerrarModalNube()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
+        <p>
+          Para que <strong>cualquier persona que entre al enlace</strong> (tu PC, tu iPhone o tu socio) vea los perfumes y ventas actualizados en vivo, pega aquí la configuración de tu proyecto gratuito de <strong>Firebase Firestore</strong>:
+        </p>
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-xs text-blue-950 space-y-1">
+          <div class="font-bold">Pasos rápidos (1 sola vez, gratis):</div>
+          <div>1. Entra a <strong>console.firebase.google.com</strong> → <em>Crear proyecto</em>.</div>
+          <div>2. Ve a <strong>Compilación → Firestore Database</strong> → <em>Crear base de datos</em> (en <strong>modo de prueba</strong>).</div>
+          <div>3. Ve a <strong>Configuración del proyecto (⚙️) → Tus apps → Web (&lt;/&gt;)</strong> y copia el bloque <code>firebaseConfig</code>.</div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pega aquí tu <code>firebaseConfig</code> (JSON o el bloque completo):</label>
+          <textarea id="input-firebase-config" rows="6" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "tu-proyecto.firebaseapp.com",
+  "projectId": "tu-proyecto",
+  "storageBucket": "tu-proyecto.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full p-3 text-xs font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="desconectarNube()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
+            Desconectar nube
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="cerrarModalNube()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+              Cancelar
+            </button>
+            <button type="button" onclick="guardarConfigNube()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer">
+              Conectar y Sincronizar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SDK de Firebase (Compat para funcionar directo en GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
+    // =========================================================================
+    // CONFIGURACIÓN OPCIONAL FIJA EN EL CÓDIGO (PARA QUE TODOS ENTREN DIRECTO)
+    // Si pegas tu firebaseConfig aquí dentro del código y lo subes a GitHub,
+    // cualquier persona que abra el link se conectará automáticamente sin configurar nada.
+    // =========================================================================
+    const FIREBASE_CONFIG_FIJA = null;
+    /* Ejemplo si quieres dejarlo fijo en GitHub:
+    const FIREBASE_CONFIG_FIJA = {
+      apiKey: "TU_API_KEY",
+      authDomain: "tu-app.firebaseapp.com",
+      projectId: "tu-app",
+      storageBucket: "tu-app.appspot.com",
+      messagingSenderId: "000000000",
+      appId: "1:000000000:web:000000"
+    };
+    */
+
     // =========================================================================
     // ESTADO GLOBAL Y DATOS POR DEFECTO
     // =========================================================================
     const STORAGE_KEY = 'control_lote_perfumes_5050_v3';
+    const CLOUD_CONFIG_KEY = 'control_lote_firebase_cfg_v1';
+    const SHARED_DOC_PATH = 'lotes_compartidos/lote_principal';
+
+    let dbNube = null;
+    let unsubscribeNube = null;
+    let ignorarSiguienteSnapshot = false;
 
     function getDefaultState() {
       return {
@@ -600,12 +681,6 @@
       };
     }
 
-    let state = cargarEstado();
-    let pestanaActiva = 'ventas';
-
-    // =========================================================================
-    // PERSISTENCIA EN LOCALSTORAGE
-    // =========================================================================
     function cargarEstado() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -623,6 +698,9 @@
       }
     }
 
+    let state = cargarEstado();
+    let pestanaActiva = 'ventas';
+
     function guardarEstado() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -632,8 +710,18 @@
           const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           footerEstado.innerHTML = `
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Guardado automáticamente a las ${hora} en este dispositivo.</span>
+            <span>Guardado a las ${hora}${dbNube ? ' • Sincronizado en la nube para todos' : ' • Solo en este dispositivo'}.</span>
           `;
+        }
+        if (dbNube) {
+          ignorarSiguienteSnapshot = true;
+          dbNube.doc(SHARED_DOC_PATH).set({
+            ...state,
+            updatedAt: Date.now()
+          }).catch(err => {
+            console.error('Error subiendo a Firestore:', err);
+            mostrarToast('Error al sincronizar con la nube. Revisa tus reglas de Firestore.', 'error');
+          });
         }
       } catch (e) {
         console.error('Error al guardar estado:', e);
@@ -643,7 +731,148 @@
     function guardarCambiosManual() {
       guardarEstado();
       renderizarTodo();
-      mostrarToast('Todos tus productos, ventas y cambios han sido guardados');
+      mostrarToast(dbNube
+        ? 'Cambios guardados y publicados en vivo para todos'
+        : 'Cambios guardados en este dispositivo');
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN COMPARTIDA EN LA NUBE (FIREBASE FIRESTORE)
+    // =========================================================================
+    function obtenerConfigFirebase() {
+      if (FIREBASE_CONFIG_FIJA && FIREBASE_CONFIG_FIJA.projectId) {
+        return FIREBASE_CONFIG_FIJA;
+      }
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function actualizarIndicadorNube(conectado) {
+      const dot = document.getElementById('dot-nube');
+      const txt = document.getElementById('txt-btn-nube');
+      const btn = document.getElementById('btn-estado-nube');
+      if (!dot || !txt || !btn) return;
+
+      if (conectado) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        txt.textContent = 'En vivo (Compartido)';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'Conectar Nube';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer';
+      }
+    }
+
+    function iniciarConexionNube(cfg) {
+      if (!cfg || !cfg.projectId || !window.firebase) {
+        actualizarIndicadorNube(false);
+        return;
+      }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        dbNube = firebase.firestore();
+
+        if (unsubscribeNube) unsubscribeNube();
+
+        unsubscribeNube = dbNube.doc(SHARED_DOC_PATH).onSnapshot((docSnap) => {
+          if (ignorarSiguienteSnapshot) {
+            ignorarSiguienteSnapshot = false;
+            return;
+          }
+          if (docSnap.exists) {
+            const data = docSnap.data();
+            state = {
+              ...getDefaultState(),
+              ...data,
+              productos: Array.isArray(data.productos) ? data.productos : [],
+              ventas: Array.isArray(data.ventas) ? data.ventas : []
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            poblarInputsDesdeEstado();
+            renderizarTodo();
+          } else {
+            // Si es la primera vez que se conecta, sube el estado actual como base compartida
+            dbNube.doc(SHARED_DOC_PATH).set({
+              ...state,
+              updatedAt: Date.now()
+            });
+          }
+          actualizarIndicadorNube(true);
+        }, (err) => {
+          console.error('Error escuchando cambios en Firestore:', err);
+          actualizarIndicadorNube(false);
+          mostrarToast('No se pudo conectar a Firebase. Verifica las reglas de lectura/escritura.', 'error');
+        });
+      } catch (e) {
+        console.error('Error inicializando Firebase:', e);
+        actualizarIndicadorNube(false);
+      }
+    }
+
+    function abrirModalNube() {
+      const cfg = obtenerConfigFirebase();
+      const textarea = document.getElementById('input-firebase-config');
+      if (cfg && textarea) {
+        textarea.value = JSON.stringify(cfg, null, 2);
+      }
+      document.getElementById('modal-nube').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function cerrarModalNube() {
+      document.getElementById('modal-nube').classList.add('hidden');
+    }
+
+    function parsearFirebaseConfigTexto(texto) {
+      const limpio = texto.trim();
+      const inicio = limpio.indexOf('{');
+      const fin = limpio.lastIndexOf('}');
+      if (inicio === -1 || fin === -1) return null;
+      const bloque = limpio.slice(inicio, fin + 1);
+      try {
+        return JSON.parse(bloque);
+      } catch (e) {
+        // Permite formato objeto JS sin comillas en las claves (ej. apiKey: "...")
+        const jsonNormalizado = bloque
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        return JSON.parse(jsonNormalizado);
+      }
+    }
+
+    function guardarConfigNube() {
+      const raw = document.getElementById('input-firebase-config').value;
+      try {
+        const cfg = parsearFirebaseConfigTexto(raw);
+        if (!cfg || !cfg.projectId || !cfg.apiKey) {
+          mostrarToast('El código pegado no contiene apiKey o projectId válidos', 'error');
+          return;
+        }
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+        cerrarModalNube();
+        iniciarConexionNube(cfg);
+        mostrarToast('Conectando con la nube compartida...');
+      } catch (e) {
+        mostrarToast('Formato inválido. Copia el bloque { apiKey: ..., projectId: ... } completo.', 'error');
+      }
+    }
+
+    function desconectarNube() {
+      if (unsubscribeNube) unsubscribeNube();
+      unsubscribeNube = null;
+      dbNube = null;
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      actualizarIndicadorNube(false);
+      cerrarModalNube();
+      mostrarToast('Sincronización en la nube desconectada');
     }
 
     // =========================================================================
@@ -1552,6 +1781,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       poblarInputsDesdeEstado();
       renderizarTodo();
+      const cfgNube = obtenerConfigFirebase();
+      if (cfgNube) {
+        iniciarConexionNube(cfgNube);
+      } else {
+        actualizarIndicadorNube(false);
+      }
     });
   </script>
 </body>
