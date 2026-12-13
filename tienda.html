@@ -127,7 +127,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-        <!-- Lista de items en el carrito -->
         <div id="lista-carrito" class="space-y-2.5"></div>
 
         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
@@ -202,7 +201,8 @@
     };
 
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
-    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v3';
+    const LOCAL_BACKUP_KEY = 'control_lote_perfumes_5050_v2';
+    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v4';
 
     let db = null;
     let productosInventario = [];
@@ -247,6 +247,9 @@
       }, 3000);
     }
 
+    // =========================================================================
+    // BÚSQUEDA AUTOMÁTICA DE FOTOS EN INTERNET (CON PROXY ANTI-CORS)
+    // =========================================================================
     function generarPlaceholderPerfume(nombre) {
       const limpio = encodeURIComponent(String(nombre || '').slice(0, 26));
       return `https://placehold.co/500x500/0f172a/34d399?text=${limpio}`;
@@ -268,55 +271,32 @@
         .replace(/\s+/g, ' ')
         .trim() || nombrePerfume;
 
+      // 1. Búsqueda directa de imágenes en Bing/DuckDuckGo vía AllOrigins (encuentra perfumes árabes y de diseñador)
       try {
-        const resOBF = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(consultaLimpia)}&search_simple=1&action=process&json=1&page_size=6`);
-        if (resOBF.ok) {
-          const dataOBF = await resOBF.json();
-          if (Array.isArray(dataOBF?.products)) {
-            const conFoto = dataOBF.products.find(p => p.image_front_url || p.image_url);
-            if (conFoto) {
-              const url = conFoto.image_front_url || conFoto.image_url;
-              guardarEnCache(clave, url);
-              return url;
-            }
-          }
-        }
-      } catch (e) {}
-
-      try {
-        const resDDG = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(consultaLimpia + ' perfume')}&format=json&no_html=1&skip_disambig=1`);
-        if (resDDG.ok) {
-          const dataDDG = await resDDG.json();
-          if (dataDDG?.Image) {
-            const imgUrl = dataDDG.Image.startsWith('http')
-              ? dataDDG.Image
-              : `https://duckduckgo.com${dataDDG.Image}`;
+        const searchUrl = `https://www.bing.com/images/search?q=${encodeURIComponent(consultaLimpia + ' perfume bottle')}&first=1`;
+        const proxyRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(searchUrl)}`);
+        if (proxyRes.ok) {
+          const proxyData = await proxyRes.json();
+          const html = proxyData?.contents || '';
+          const match = html.match(/murl&quot;:&quot;(https?:\/\/[^&]+\.(?:jpg|jpeg|png|webp))/i);
+          if (match && match[1]) {
+            const imgUrl = match[1];
             guardarEnCache(clave, imgUrl);
             return imgUrl;
           }
-          if (Array.isArray(dataDDG?.RelatedTopics)) {
-            const topicConImg = dataDDG.RelatedTopics.find(t => t?.Icon?.URL);
-            if (topicConImg) {
-              const raw = topicConImg.Icon.URL;
-              const imgUrl = raw.startsWith('http') ? raw : `https://duckduckgo.com${raw}`;
-              guardarEnCache(clave, imgUrl);
-              return imgUrl;
-            }
-          }
         }
       } catch (e) {}
 
+      // 2. Respaldo en Open Beauty Facts
       try {
-        const resWiki = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(consultaLimpia + ' perfume')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`);
-        if (resWiki.ok) {
-          const dataWiki = await resWiki.json();
-          const pages = dataWiki?.query?.pages ? Object.values(dataWiki.query.pages) : [];
-          for (const page of pages) {
-            const thumb = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url;
-            if (thumb && /\.(jpg|jpeg|png|webp)$/i.test(thumb)) {
-              guardarEnCache(clave, thumb);
-              return thumb;
-            }
+        const resOBF = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(consultaLimpia)}&search_simple=1&action=process&json=1&page_size=5`);
+        if (resOBF.ok) {
+          const dataOBF = await resOBF.json();
+          const conFoto = dataOBF?.products?.find(p => p.image_front_url || p.image_url);
+          if (conFoto) {
+            const url = conFoto.image_front_url || conFoto.image_url;
+            guardarEnCache(clave, url);
+            return url;
           }
         }
       } catch (e) {}
@@ -324,7 +304,25 @@
       return generarPlaceholderPerfume(nombrePerfume);
     }
 
+    // =========================================================================
+    // CONEXIÓN EN VIVO A FIRESTORE + RESPALDO LOCAL AUTOMÁTICO
+    // =========================================================================
+    function cargarRespaldoLocalSiExiste() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.productos) && parsed.productos.length > 0) {
+          productosInventario = parsed.productos;
+          ventasRegistradas = Array.isArray(parsed.ventas) ? parsed.ventas : [];
+          renderizarCatalogo();
+        }
+      } catch (e) {}
+    }
+
     function iniciarTiendaEnVivo() {
+      cargarRespaldoLocalSiExiste();
+
       try {
         if (!firebase.apps.length) {
           firebase.initializeApp(FIREBASE_CONFIG_FIJA);
@@ -333,8 +331,10 @@
         db.doc(CLOUD_DOC_PATH).onSnapshot((docSnap) => {
           if (docSnap.exists) {
             const payload = docSnap.data()?.payload || {};
-            productosInventario = Array.isArray(payload.productos) ? payload.productos : [];
-            ventasRegistradas = Array.isArray(payload.ventas) ? payload.ventas : [];
+            if (Array.isArray(payload.productos) && payload.productos.length > 0) {
+              productosInventario = payload.productos;
+              ventasRegistradas = Array.isArray(payload.ventas) ? payload.ventas : [];
+            }
             renderizarCatalogo();
           } else {
             renderizarCatalogo();
@@ -375,8 +375,8 @@
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
               <i data-lucide="package-search" class="w-6 h-6"></i>
             </div>
-            <h3 class="font-bold text-slate-800 text-sm sm:text-base">No hay perfumes para mostrar</h3>
-            <p class="text-xs text-slate-500">Prueba desmarcando "Mostrar solo con stock disponible" o verifica que hayas guardado tus perfumes en el panel.</p>
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base">Aún no hay perfumes sincronizados</h3>
+            <p class="text-xs text-slate-500">Entra a tu Panel, inicia sesión con tu PIN y haz clic en el botón negro <strong>Guardar</strong> para subir tu inventario a la nube.</p>
           </div>
         `;
         if (window.lucide) lucide.createIcons();
@@ -439,6 +439,9 @@
       });
     }
 
+    // =========================================================================
+    // CARRITO DE PEDIDOS
+    // =========================================================================
     function agregarAlCarrito(prodId) {
       const prod = productosInventario.find(p => p.id === prodId);
       if (!prod) return;
@@ -543,6 +546,9 @@
       totalEl.textContent = formatPEN(total);
     }
 
+    // =========================================================================
+    // CONSULTA DE DNI PERÚ (COMPATIBLE CON DECOLECTA / APIS.NET.PE Y CORS)
+    // =========================================================================
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
       if (input.value.length === 8) {
@@ -577,47 +583,31 @@
 
       let nombreEncontrado = '';
 
-      if (TOKEN_API_DNI_PERU) {
+      // Endpoints compatibles con navegador (sin bloqueo CORS)
+      const endpoints = [
+        `https://api.decolecta.com/v1/reniec/dni?numero=${dni}&token=${TOKEN_API_DNI_PERU}`,
+        `https://api.apis.net.pe/v2/reniec/dni?numero=${dni}&token=${TOKEN_API_DNI_PERU}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://api.apis.net.pe/v1/dni?numero=${dni}`)}`
+      ];
+
+      for (const url of endpoints) {
         try {
-          const res = await fetch(`https://api.apis.net.pe/v2/reniec/dni?numero=${dni}`, {
-            headers: {
-              'Accept': 'application/json',
-              'Authorization': `Bearer ${TOKEN_API_DNI_PERU}`
-            }
-          });
-          if (res.ok) {
-            const d = await res.json();
-            if (d?.nombres) {
-              nombreEncontrado = `${d.nombres} ${d.apellidoPaterno || ''} ${d.apellidoMaterno || ''}`.trim();
-            }
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const d = data?.data || data;
+
+          if (d?.full_name || d?.nombre_completo) {
+            nombreEncontrado = d.full_name || d.nombre_completo;
+            break;
+          } else if ((d?.first_name || d?.nombres) && (d?.first_last_name || d?.apellidoPaterno || d?.apellido_paterno)) {
+            const nom = d.first_name || d.nombres || '';
+            const apPat = d.first_last_name || d.apellidoPaterno || d.apellido_paterno || '';
+            const apMat = d.second_last_name || d.apellidoMaterno || d.apellido_materno || '';
+            nombreEncontrado = `${nom} ${apPat} ${apMat}`.trim();
+            break;
           }
         } catch (e) {}
-      }
-
-      if (!nombreEncontrado) {
-        const endpointsPublicos = [
-          `https://api.apis.net.pe/v1/dni?numero=${dni}`,
-          `https://dniruc.apisperu.com/api/v1/dni/${dni}?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImNvbnN1bHRhQGFwaXNwZXJ1LmNvbSJ9.1`
-        ];
-
-        for (const url of endpointsPublicos) {
-          try {
-            const res = await fetch(url);
-            if (!res.ok) continue;
-            const data = await res.json();
-            const d = data?.data || data;
-
-            if (d?.nombre_completo) {
-              nombreEncontrado = d.nombre_completo;
-              break;
-            } else if (d?.nombres && (d?.apellidoPaterno || d?.apellido_paterno)) {
-              const apPat = d.apellidoPaterno || d.apellido_paterno || '';
-              const apMat = d.apellidoMaterno || d.apellido_materno || '';
-              nombreEncontrado = `${d.nombres} ${apPat} ${apMat}`.trim();
-              break;
-            }
-          } catch (e) {}
-        }
       }
 
       btn.disabled = false;
