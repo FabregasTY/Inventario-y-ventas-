@@ -49,7 +49,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Control de Lote y Ventas 50/50</h1>
-            <span id="badge-estado-nube-pill" onclick="abrirModalNube()" title="Estado de sincronización en nube" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">
+            <span id="badge-estado-nube-pill" onclick="abrirModalNube()" title="Estado de sincronización en nube" class="hidden solo-admin inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">
               <span id="dot-nube" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
               <span id="txt-btn-nube">Conectando...</span>
             </span>
@@ -60,6 +60,12 @@
 
       <!-- Barra de acciones ordenada -->
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Botón directo a la Tienda Pública -->
+        <a href="tienda.html" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+          <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
+          <span>Ver Tienda</span>
+        </a>
+
         <!-- Botón de Acceso Admin (2 usuarios) / Modo Solo Lectura -->
         <button type="button" onclick="abrirModalAcceso()" id="btn-acceso-admin" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">
           <i data-lucide="lock" class="w-4 h-4"></i>
@@ -78,8 +84,8 @@
           <span>Resumen WhatsApp</span>
         </button>
 
-        <!-- Exportar CSV -->
-        <button type="button" onclick="exportarCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
+        <!-- Exportar CSV (solo admins) -->
+        <button type="button" onclick="exportarCSV()" class="hidden solo-admin inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>CSV</span>
         </button>
@@ -1087,12 +1093,14 @@
       const txt = document.getElementById('txt-btn-nube');
       if (!pill || !dot || !txt) return;
 
+      const visibilidad = esAdmin() ? 'inline-flex' : 'hidden solo-admin inline-flex';
+
       if (conectado) {
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer';
+        pill.className = `${visibilidad} items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer`;
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
         txt.textContent = 'En vivo';
       } else {
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer';
+        pill.className = `${visibilidad} items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer`;
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
         txt.textContent = 'Solo local';
       }
