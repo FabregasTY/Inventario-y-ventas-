@@ -187,8 +187,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
+    // =========================================================================
+    // 1. PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (TERMINA EN /exec)
+    // =========================================================================
+    const URL_PUENTE_GOOGLE = "https://script.google.com/macros/s/AKfycbyXpzUScgomO9bxtJ3yhTyMC2jPUNS3dYMK6FH3VmovbVbYucjSJGKcBLtTIjEuHRWdTQ/exec";
     const WHATSAPP_TIENDA = "51935859305";
-    const TOKEN_API_DNI_PERU = "sk_22983.q1aE85azcdbgzbZ9K87am9hENaasID1t";
 
     const FIREBASE_CONFIG_FIJA = {
       apiKey: "AIzaSyDx2t3cuzWWaLRwHQchXirfW3x09zKI7eM",
@@ -202,7 +205,7 @@
 
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
     const LOCAL_BACKUP_KEY = 'control_lote_perfumes_5050_v2';
-    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v5';
+    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v6';
 
     let db = null;
     let productosInventario = [];
@@ -248,7 +251,7 @@
     }
 
     // =========================================================================
-    // BÚSQUEDA AUTOMÁTICA DE FOTOS REALES DE PERFUMES (MERCADOLIBRE API + WEB)
+    // 2. BÚSQUEDA DE FOTOS REALES VÍA GOOGLE APPS SCRIPT
     // =========================================================================
     function generarPlaceholderPerfume(nombre) {
       const limpio = encodeURIComponent(String(nombre || '').slice(0, 26));
@@ -271,47 +274,24 @@
         .replace(/\s+/g, ' ')
         .trim() || nombrePerfume;
 
-      // 1. API Pública de MercadoLibre (Perú MPE y Global MLA/MLM - sin CORS y con fotos HD de frascos árabes y diseñador)
-      const sitiosML = ['MPE', 'MLA', 'MLM'];
-      for (const site of sitiosML) {
+      if (URL_PUENTE_GOOGLE && URL_PUENTE_GOOGLE.startsWith('https://')) {
         try {
-          const resML = await fetch(`https://api.mercadolibre.com/sites/${site}/search?q=${encodeURIComponent('perfume ' + consultaLimpia)}&limit=5`);
-          if (resML.ok) {
-            const dataML = await resML.json();
-            if (Array.isArray(dataML?.results) && dataML.results.length > 0) {
-              const item = dataML.results.find(r => r.thumbnail && !r.title.toLowerCase().includes('decant')) || dataML.results[0];
-              if (item?.thumbnail) {
-                // Convertimos la miniatura -I.jpg a alta resolución -O.jpg o -W.webp
-                const imgHD = item.thumbnail
-                  .replace(/^http:\/\//i, 'https://')
-                  .replace(/-I\.(jpg|jpeg|webp|png)$/i, '-O.$1');
-                guardarEnCache(clave, imgHD);
-                return imgHD;
-              }
+          const res = await fetch(`${URL_PUENTE_GOOGLE}?action=foto&q=${encodeURIComponent(consultaLimpia)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.ok && data?.url) {
+              guardarEnCache(clave, data.url);
+              return data.url;
             }
           }
         } catch (e) {}
       }
 
-      // 2. Respaldo en Open Beauty Facts
-      try {
-        const resOBF = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(consultaLimpia)}&search_simple=1&action=process&json=1&page_size=5`);
-        if (resOBF.ok) {
-          const dataOBF = await resOBF.json();
-          const conFoto = dataOBF?.products?.find(p => p.image_front_url || p.image_url);
-          if (conFoto) {
-            const url = conFoto.image_front_url || conFoto.image_url;
-            guardarEnCache(clave, url);
-            return url;
-          }
-        }
-      } catch (e) {}
-
       return generarPlaceholderPerfume(nombrePerfume);
     }
 
     // =========================================================================
-    // CONEXIÓN EN VIVO A FIRESTORE + RESPALDO LOCAL AUTOMÁTICO
+    // 3. CONEXIÓN EN VIVO A FIRESTORE + RESPALDO LOCAL
     // =========================================================================
     function cargarRespaldoLocalSiExiste() {
       try {
@@ -446,7 +426,7 @@
     }
 
     // =========================================================================
-    // CARRITO DE PEDIDOS
+    // 4. CARRITO DE PEDIDOS
     // =========================================================================
     function agregarAlCarrito(prodId) {
       const prod = productosInventario.find(p => p.id === prodId);
@@ -553,7 +533,7 @@
     }
 
     // =========================================================================
-    // CONSULTA DE DNI PERÚ (DECOLECTA CON HEADER BEARER VIA CORSPROXY)
+    // 5. CONSULTA DE DNI PERÚ VÍA GOOGLE APPS SCRIPT
     // =========================================================================
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
@@ -571,20 +551,6 @@
         .join(' ');
     }
 
-    function extraerNombreDeRespuesta(data) {
-      const d = data?.data || data;
-      if (!d) return '';
-      if (d.full_name) return d.full_name;
-      if (d.nombre_completo) return d.nombre_completo;
-      if (d.nombres && (d.apellidoPaterno || d.apellido_paterno)) {
-        return `${d.nombres} ${d.apellidoPaterno || d.apellido_paterno} ${d.apellidoMaterno || d.apellido_materno || ''}`.trim();
-      }
-      if (d.first_name && d.first_last_name) {
-        return `${d.first_name} ${d.first_last_name} ${d.second_last_name || ''}`.trim();
-      }
-      return '';
-    }
-
     async function consultarDniPeru() {
       const dni = document.getElementById('cliente-dni').value.trim();
       const estadoEl = document.getElementById('estado-dni');
@@ -596,6 +562,12 @@
         return;
       }
 
+      if (!URL_PUENTE_GOOGLE || !URL_PUENTE_GOOGLE.startsWith('https://')) {
+        estadoEl.className = 'mt-1 text-[11px] text-rose-600 font-semibold';
+        estadoEl.textContent = 'Falta configurar la URL de Google Apps Script en el código.';
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = 'Buscando...';
       estadoEl.className = 'mt-1 text-[11px] text-blue-600 font-medium';
@@ -603,48 +575,16 @@
 
       let nombreEncontrado = '';
 
-      // Intento 1: Decolecta oficial (con Bearer Token a través de corsproxy para evitar bloqueo del navegador)
       try {
-        const targetDecolecta = encodeURIComponent(`https://api.decolecta.com/v1/reniec/dni?numero=${dni}`);
-        const res = await fetch(`https://corsproxy.io/?${targetDecolecta}`, {
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${TOKEN_API_DNI_PERU}`
-          }
-        });
+        const res = await fetch(`${URL_PUENTE_GOOGLE}?action=dni&numero=${dni}`);
         if (res.ok) {
           const data = await res.json();
-          nombreEncontrado = extraerNombreDeRespuesta(data);
+          if (data?.ok && data?.nombre) {
+            nombreEncontrado = data.nombre;
+          }
         }
-      } catch (e) {}
-
-      // Intento 2: APIs.net.pe v2 con Bearer Token vía corsproxy
-      if (!nombreEncontrado) {
-        try {
-          const targetApisNet = encodeURIComponent(`https://api.apis.net.pe/v2/reniec/dni?numero=${dni}`);
-          const res = await fetch(`https://corsproxy.io/?${targetApisNet}`, {
-            headers: {
-              'Accept': 'application/json',
-              'Authorization': `Bearer ${TOKEN_API_DNI_PERU}`
-            }
-          });
-          if (res.ok) {
-            const data = await res.json();
-            nombreEncontrado = extraerNombreDeRespuesta(data);
-          }
-        } catch (e) {}
-      }
-
-      // Intento 3: Consulta pública de respaldo
-      if (!nombreEncontrado) {
-        try {
-          const targetPublic = encodeURIComponent(`https://api.apis.net.pe/v1/dni?numero=${dni}`);
-          const res = await fetch(`https://corsproxy.io/?${targetPublic}`);
-          if (res.ok) {
-            const data = await res.json();
-            nombreEncontrado = extraerNombreDeRespuesta(data);
-          }
-        } catch (e) {}
+      } catch (e) {
+        console.error('Error puente DNI:', e);
       }
 
       btn.disabled = false;
@@ -658,7 +598,7 @@
         mostrarToast('Datos del DNI encontrados');
       } else {
         estadoEl.className = 'mt-1 text-[11px] text-amber-700';
-        estadoEl.textContent = 'No se pudo consultar automáticamente ahora. Por favor escribe tu nombre completo abajo.';
+        estadoEl.textContent = 'No se encontró el DNI o el servicio está ocupado. Escribe tu nombre completo abajo.';
         nombreInput.focus();
       }
     }
