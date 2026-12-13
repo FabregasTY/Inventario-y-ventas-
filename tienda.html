@@ -188,9 +188,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURACIÓN DE TU TIENDA (WHATSAPP Y API DNI CONFIGURADOS)
-    // =========================================================================
     const WHATSAPP_TIENDA = "51935859305";
     const TOKEN_API_DNI_PERU = "sk_22983.q1aE85azcdbgzbZ9K87am9hENaasID1t";
 
@@ -215,13 +212,10 @@
 
     try {
       cacheImagenes = JSON.parse(localStorage.getItem(CACHE_IMAGENES_KEY) || '{}');
-    } catch {
+    } catch (e) {
       cacheImagenes = {};
     }
 
-    // =========================================================================
-    // 2. UTILIDADES
-    // =========================================================================
     function formatPEN(monto) {
       const val = Number(monto) || 0;
       return 'S/ ' + val.toLocaleString('es-PE', {
@@ -231,12 +225,9 @@
     }
 
     function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+      const div = document.createElement('div');
+      div.textContent = String(str == null ? '' : str);
+      return div.innerHTML;
     }
 
     function mostrarToast(mensaje, tipo = 'success') {
@@ -256,11 +247,8 @@
       }, 3000);
     }
 
-    // =========================================================================
-    // 3. BÚSQUEDA 100% AUTOMÁTICA DE IMAGEN EN INTERNET POR NOMBRE
-    // =========================================================================
     function generarPlaceholderPerfume(nombre) {
-      const limpio = encodeURIComponent(nombre.slice(0, 26));
+      const limpio = encodeURIComponent(String(nombre || '').slice(0, 26));
       return `https://placehold.co/500x500/0f172a/34d399?text=${limpio}`;
     }
 
@@ -268,20 +256,18 @@
       cacheImagenes[clave] = url;
       try {
         localStorage.setItem(CACHE_IMAGENES_KEY, JSON.stringify(cacheImagenes));
-      } catch (_) {}
+      } catch (e) {}
     }
 
     async function buscarFotoInternet(nombrePerfume) {
       const clave = nombrePerfume.trim().toLowerCase();
       if (cacheImagenes[clave]) return cacheImagenes[clave];
 
-      // Limpiamos palabras técnicas para que el buscador encuentre exacto el frasco
       const consultaLimpia = nombrePerfume
         .replace(/perfume|fragancia|eau de parfum|eau de toilette|edp|edt|extrait|100\s*ml|50\s*ml|200\s*ml|150\s*ml|ml/gi, '')
         .replace(/\s+/g, ' ')
         .trim() || nombrePerfume;
 
-      // FUENTE 1: Open Beauty Facts (catálogo global de perfumes con fotos reales)
       try {
         const resOBF = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(consultaLimpia)}&search_simple=1&action=process&json=1&page_size=6`);
         if (resOBF.ok) {
@@ -295,9 +281,8 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {}
 
-      // FUENTE 2: DuckDuckGo Instant Answer API (encuentra perfumes árabes, de nicho y diseñador en internet)
       try {
         const resDDG = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(consultaLimpia + ' perfume')}&format=json&no_html=1&skip_disambig=1`);
         if (resDDG.ok) {
@@ -319,9 +304,8 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {}
 
-      // FUENTE 3: Wikimedia Commons (frascos clásicos y diseñador)
       try {
         const resWiki = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(consultaLimpia + ' perfume')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`);
         if (resWiki.ok) {
@@ -335,16 +319,11 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {}
 
-      // FUENTE 4: Respaldo visual elegante si ninguna base pública tiene foto del lanzamiento reciente
-      const fallback = generarPlaceholderPerfume(nombrePerfume);
-      return fallback;
+      return generarPlaceholderPerfume(nombrePerfume);
     }
 
-    // =========================================================================
-    // 4. CONEXIÓN EN VIVO A FIRESTORE (INVENTARIO Y PRECIOS DE VENTA)
-    // =========================================================================
     function iniciarTiendaEnVivo() {
       try {
         if (!firebase.apps.length) {
@@ -384,7 +363,7 @@
       const lista = productosInventario.filter(p => {
         const disp = obtenerStockDisponible(p);
         if (soloDisponibles && disp <= 0) return false;
-        if (filtroTexto && !p.nombre.toLowerCase().includes(filtroTexto)) return false;
+        if (filtroTexto && !String(p.nombre || '').toLowerCase().includes(filtroTexto)) return false;
         return true;
       });
 
@@ -397,16 +376,16 @@
               <i data-lucide="package-search" class="w-6 h-6"></i>
             </div>
             <h3 class="font-bold text-slate-800 text-sm sm:text-base">No hay perfumes para mostrar</h3>
-            <p class="text-xs text-slate-500">Prueba con otro término de búsqueda o vuelve más tarde cuando ingresemos nuevo stock.</p>
+            <p class="text-xs text-slate-500">Prueba desmarcando "Mostrar solo con stock disponible" o verifica que hayas guardado tus perfumes en el panel.</p>
           </div>
         `;
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
       grid.innerHTML = lista.map(p => {
         const disp = obtenerStockDisponible(p);
-        const imgInicial = cacheImagenes[p.nombre.trim().toLowerCase()] || generarPlaceholderPerfume(p.nombre);
+        const imgInicial = cacheImagenes[String(p.nombre || '').trim().toLowerCase()] || generarPlaceholderPerfume(p.nombre);
         const fallbackUrl = generarPlaceholderPerfume(p.nombre);
 
         return `
@@ -449,9 +428,8 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
 
-      // Busca automáticamente la foto en internet para cada perfume del inventario
       lista.forEach(async (p) => {
         const urlFoto = await buscarFotoInternet(p.nombre);
         const imgEl = document.getElementById(`img-prod-${p.id}`);
@@ -461,9 +439,6 @@
       });
     }
 
-    // =========================================================================
-    // 5. CARRITO DE PEDIDOS
-    // =========================================================================
     function agregarAlCarrito(prodId) {
       const prod = productosInventario.find(p => p.id === prodId);
       if (!prod) return;
@@ -522,7 +497,7 @@
     function abrirModalCarrito() {
       renderizarModalCarrito();
       document.getElementById('modal-carrito').classList.remove('hidden');
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function cerrarModalCarrito() {
@@ -568,9 +543,6 @@
       totalEl.textContent = formatPEN(total);
     }
 
-    // =========================================================================
-    // 6. CONSULTA DE DNI PERÚ (RENIEC)
-    // =========================================================================
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
       if (input.value.length === 8) {
@@ -619,7 +591,7 @@
               nombreEncontrado = `${d.nombres} ${d.apellidoPaterno || ''} ${d.apellidoMaterno || ''}`.trim();
             }
           }
-        } catch (_) {}
+        } catch (e) {}
       }
 
       if (!nombreEncontrado) {
@@ -644,7 +616,7 @@
               nombreEncontrado = `${d.nombres} ${apPat} ${apMat}`.trim();
               break;
             }
-          } catch (_) {}
+          } catch (e) {}
         }
       }
 
@@ -664,9 +636,6 @@
       }
     }
 
-    // =========================================================================
-    // 7. ENVÍO DE PEDIDO POR WHATSAPP
-    // =========================================================================
     function enviarPedidoWhatsApp() {
       if (carrito.length === 0) {
         mostrarToast('Agrega al menos un perfume a tu pedido', 'error');
@@ -705,11 +674,8 @@
       window.open(urlWa, '_blank');
     }
 
-    // =========================================================================
-    // INICIALIZACIÓN
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
       iniciarTiendaEnVivo();
     });
   </script>
