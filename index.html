@@ -54,7 +54,7 @@
               <span id="txt-btn-nube">Conectando...</span>
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Inventario (valor de compra y venta), ventas y reparto 50/50 • Moneda: Soles (S/)</p>
+          <p class="text-xs text-slate-500 mt-0.5">Inventario, ventas y reparto 50/50 • Moneda: Soles (S/)</p>
         </div>
       </div>
 
@@ -72,8 +72,8 @@
           <span>Guardar</span>
         </button>
 
-        <!-- Copiar resumen WhatsApp -->
-        <button type="button" onclick="copiarResumenWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
+        <!-- Copiar resumen WhatsApp (solo admins) -->
+        <button type="button" onclick="copiarResumenWhatsApp()" class="hidden solo-admin inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm cursor-pointer">
           <i data-lucide="share-2" class="w-4 h-4"></i>
           <span>Resumen WhatsApp</span>
         </button>
@@ -132,13 +132,13 @@
 
       <div id="banner-solo-lectura" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 shadow-xs">
         <i data-lucide="eye" class="w-4 h-4 text-amber-600 shrink-0"></i>
-        <span>Modo visualización. <button type="button" onclick="abrirModalAcceso()" class="font-bold text-emerald-700 hover:underline cursor-pointer">Inicia sesión</button> para editar.</span>
+        <span>Modo visualización (precios de venta). <button type="button" onclick="abrirModalAcceso()" class="font-bold text-emerald-700 hover:underline cursor-pointer">Inicia sesión</button> para editar.</span>
       </div>
     </div>
 
-    <!-- Tarjetas superiores de métricas clave (4 columnas limpias como el diseño original) -->
+    <!-- Tarjetas superiores de métricas clave -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="hidden solo-admin bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Inversión del Lote</span>
           <span class="p-2 rounded-xl bg-slate-100 text-slate-700">
@@ -168,7 +168,7 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="hidden solo-admin bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Balance del Lote</span>
           <span class="p-2 rounded-xl bg-blue-50 text-blue-600">
@@ -183,7 +183,7 @@
         </p>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+      <div class="hidden solo-admin bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Diferencia de Aporte</span>
           <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
@@ -204,8 +204,8 @@
     <!-- ===================================================================== -->
     <div id="vista-ventas" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- COLUMNA IZQUIERDA (5 cols): Configuración del Lote -->
-      <div class="lg:col-span-5 space-y-6">
+      <!-- COLUMNA IZQUIERDA (5 cols): Configuración del Lote (solo visible para admins) -->
+      <div id="col-config-lote" class="hidden solo-admin lg:col-span-5 space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -279,11 +279,11 @@
         </div>
       </div>
 
-      <!-- COLUMNA DERECHA (7 cols): Liquidación y Ventas -->
-      <div class="lg:col-span-7 space-y-6">
+      <!-- COLUMNA DERECHA (7 cols en admin / 12 cols en solo lectura): Liquidación y Ventas -->
+      <div id="col-derecha-ventas" class="lg:col-span-12 space-y-6">
 
-        <!-- 2. Liquidación y Reparto Equitativo -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- 2. Liquidación y Reparto Equitativo (solo visible para admins) -->
+        <div class="hidden solo-admin bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-emerald-900 text-white flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-300"></i>
@@ -403,9 +403,12 @@
               <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
               <h2 class="font-bold text-slate-800 text-sm sm:text-base">3. Registro de Ventas del Lote</h2>
             </div>
-            <span id="badge-stock-ventas" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 tabular-nums">
-              Disponibles: 8 de 8
-            </span>
+            <div class="flex items-center gap-2">
+              <span class="hidden solo-admin text-[11px] text-slate-500">Clic en un precio para editarlo rápido</span>
+              <span id="badge-stock-ventas" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 tabular-nums">
+                Disponibles: 8 de 8
+              </span>
+            </div>
           </div>
 
           <div class="p-5 space-y-5">
@@ -481,8 +484,8 @@
                     <th class="py-3 px-3.5">#</th>
                     <th class="py-3 px-3.5">Producto</th>
                     <th class="py-3 px-3.5">Cobró</th>
-                    <th class="py-3 px-3.5 text-right">Venta</th>
-                    <th class="py-3 px-3.5 text-right hidden sm:table-cell">Ganancia</th>
+                    <th class="py-3 px-3.5 text-right">Precio Venta</th>
+                    <th class="py-3 px-3.5 text-right hidden solo-admin-col">Ganancia</th>
                     <th class="py-3 px-3.5 text-center hidden solo-admin-col">Acciones</th>
                   </tr>
                 </thead>
@@ -497,7 +500,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- PESTAÑA 2: INVENTARIO DE PRODUCTOS (VALOR DE COMPRA Y VALOR DE VENTA) -->
+    <!-- PESTAÑA 2: INVENTARIO DE PRODUCTOS -->
     <!-- ===================================================================== -->
     <div id="vista-productos" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -548,7 +551,7 @@
             </button>
 
             <p class="text-[11px] text-slate-500 leading-relaxed">
-              Puedes ingresar <strong>todos los perfumes que quieras</strong> sin límite. Cada vez que lleguen nuevos lotes, agrégalos aquí.
+              Puedes ingresar <strong>todos los perfumes que quieras</strong> sin límite. También puedes hacer clic directo sobre cualquier precio en la tabla para editarlo al instante.
             </p>
           </form>
         </div>
@@ -561,6 +564,7 @@
               <h2 class="font-bold text-slate-800 text-sm sm:text-base">Inventario General (<span id="lbl-total-modelos">0</span> modelos)</h2>
             </div>
             <div class="hidden solo-admin flex-wrap items-center gap-2">
+              <span class="text-[11px] text-slate-500">Clic en un precio para editarlo</span>
               <button type="button" onclick="sincronizarLoteDesdeCatalogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span>Aplicar compra total al lote</span>
@@ -581,9 +585,9 @@
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-3.5">Perfume / Producto</th>
                     <th class="py-3 px-3.5 text-center">Stock</th>
-                    <th class="py-3 px-3.5 text-right">Valor Compra</th>
+                    <th class="py-3 px-3.5 text-right hidden solo-admin-col">Valor Compra</th>
                     <th class="py-3 px-3.5 text-right">Valor Venta</th>
-                    <th class="py-3 px-3.5 text-right">Ganancia Unit.</th>
+                    <th class="py-3 px-3.5 text-right hidden solo-admin-col">Ganancia Unit.</th>
                     <th class="py-3 px-3.5 text-center hidden solo-admin-col">Acciones</th>
                   </tr>
                 </thead>
@@ -629,7 +633,7 @@
       <!-- Vista Login (cuando está en Solo Lectura) -->
       <form id="form-login-admin" onsubmit="iniciarSesionAdmin(event)" class="p-5 space-y-4 text-xs sm:text-sm">
         <p class="text-slate-600 text-xs">
-          Solo los <strong>2 socios autorizados</strong> pueden agregar perfumes, registrar ventas o modificar montos. Los demás visitantes solo pueden ver.
+          Solo los <strong>2 socios autorizados</strong> pueden agregar perfumes, registrar ventas o modificar montos. Los demás visitantes solo pueden ver precios de venta.
         </p>
 
         <div>
@@ -656,7 +660,7 @@
         </div>
       </form>
 
-      <!-- Vista Gestión de Usuarios y Sesión (cuando ya inició sesión) -->
+      <!-- Vista Gestión de Usuarios y Sesión (cuando ya inició sesión: cada admin solo ve y edita SU propio PIN) -->
       <div id="panel-sesion-activa" class="hidden p-5 space-y-4 text-xs sm:text-sm">
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
           <div>
@@ -668,30 +672,21 @@
           </button>
         </div>
 
-        <form onsubmit="guardarCredencialesAdmins(event)" class="space-y-3 pt-2 border-t border-slate-200">
-          <div class="font-bold text-slate-800 text-xs uppercase tracking-wider">Personalizar los 2 Usuarios Autorizados</div>
-          <div class="grid grid-cols-2 gap-2.5">
+        <form onsubmit="guardarMiCredencialAdmin(event)" class="space-y-3 pt-2 border-t border-slate-200">
+          <div class="font-bold text-slate-800 text-xs uppercase tracking-wider">Mi Perfil y PIN Privado</div>
+          <p class="text-[11px] text-slate-500">Tu clave es personal; el otro administrador no puede verla ni cambiarla desde su cuenta.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre Admin 1</label>
-              <input type="text" id="cfg-admin1-nombre" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mi Nombre</label>
+              <input type="text" id="cfg-mi-nombre" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Admin 1</label>
-              <input type="text" id="cfg-admin1-pin" required class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre Admin 2</label>
-              <input type="text" id="cfg-admin2-nombre" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">PIN Admin 2</label>
-              <input type="text" id="cfg-admin2-pin" required class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mi PIN Secreto</label>
+              <input type="password" id="cfg-mi-pin" required placeholder="Nueva clave" class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300" />
             </div>
           </div>
           <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
-            Guardar Nombres y PINs en la Nube
+            Guardar Mi Nombre y PIN
           </button>
         </form>
       </div>
@@ -759,6 +754,7 @@
     const STORAGE_KEY = 'control_lote_perfumes_5050_v2';
     const CLOUD_CONFIG_KEY = 'control_lote_firebase_cfg_v1';
     const SESSION_ADMIN_KEY = 'control_lote_admin_session_v1';
+    const SESSION_ADMIN_IDX_KEY = 'control_lote_admin_idx_v1';
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
 
     let dbNube = null;
@@ -787,19 +783,28 @@
       };
     }
 
+    function normalizarEstado(parsed) {
+      const def = getDefaultState();
+      return {
+        socio1: parsed.socio1 || def.socio1,
+        socio2: parsed.socio2 || def.socio2,
+        costoTotal: Number(parsed.costoTotal) || 0,
+        unidadesTotal: Math.max(1, parseInt(parsed.unidadesTotal, 10) || 1),
+        aporte1: Number(parsed.aporte1) || 0,
+        aporte2: Number(parsed.aporte2) || 0,
+        admins: Array.isArray(parsed.admins) && parsed.admins.length >= 2 ? parsed.admins : getDefaultAdmins(),
+        productos: Array.isArray(parsed.productos) ? parsed.productos : [],
+        ventas: Array.isArray(parsed.ventas) ? parsed.ventas : []
+      };
+    }
+
     function cargarEstado() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        return {
-          ...getDefaultState(),
-          ...parsed,
-          admins: Array.isArray(parsed.admins) && parsed.admins.length === 2 ? parsed.admins : getDefaultAdmins(),
-          productos: Array.isArray(parsed.productos) ? parsed.productos : [],
-          ventas: Array.isArray(parsed.ventas) ? parsed.ventas : []
-        };
+        return normalizarEstado(JSON.parse(raw));
       } catch (e) {
+        console.error('Error cargando estado:', e);
         return getDefaultState();
       }
     }
@@ -807,14 +812,24 @@
     let state = cargarEstado();
     let pestanaActiva = 'ventas';
     let adminLogueado = sessionStorage.getItem(SESSION_ADMIN_KEY) || localStorage.getItem(SESSION_ADMIN_KEY) || null;
+    let adminLogueadoIdx = sessionStorage.getItem(SESSION_ADMIN_IDX_KEY) ?? localStorage.getItem(SESSION_ADMIN_IDX_KEY);
 
     function esAdmin() {
       return Boolean(adminLogueado);
     }
 
+    function obtenerIndiceAdminActual() {
+      const admins = state.admins || getDefaultAdmins();
+      if (adminLogueadoIdx !== null && adminLogueadoIdx !== undefined && admins[Number(adminLogueadoIdx)]) {
+        return Number(adminLogueadoIdx);
+      }
+      const encontrado = admins.findIndex(a => a.nombre === adminLogueado);
+      return encontrado !== -1 ? encontrado : 0;
+    }
+
     function verificarPermisoAdmin() {
       if (!esAdmin()) {
-        mostrarToast('Modo solo lectura: inicia sesión como administrador para editar.', 'error');
+        mostrarToast('Solo los 2 administradores pueden modificar datos. Inicia sesión arriba.', 'error');
         abrirModalAcceso();
         return false;
       }
@@ -828,12 +843,15 @@
       const bannerLectura = document.getElementById('banner-solo-lectura');
 
       if (autorizado) {
+        const admins = state.admins || getDefaultAdmins();
+        const miIdx = obtenerIndiceAdminActual();
+        const nombreMostrar = admins[miIdx] ? admins[miIdx].nombre : adminLogueado;
         btnAcceso.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer';
-        btnAcceso.innerHTML = `<i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i><span id="txt-acceso-admin">Admin: ${escapeHTML(adminLogueado)}</span>`;
+        txtAcceso.textContent = `Admin: ${nombreMostrar}`;
         if (bannerLectura) bannerLectura.classList.add('hidden');
       } else {
         btnAcceso.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer';
-        btnAcceso.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span id="txt-acceso-admin">Solo Lectura • Entrar</span>`;
+        txtAcceso.textContent = 'Solo Lectura • Entrar';
         if (bannerLectura) bannerLectura.classList.remove('hidden');
       }
 
@@ -847,8 +865,8 @@
         else el.classList.add('hidden');
       });
 
-      document.querySelectorAll('.campo-editable').forEach(inp => {
-        inp.disabled = !autorizado;
+      document.querySelectorAll('.campo-editable').forEach(el => {
+        el.disabled = !autorizado;
       });
 
       const cardTablaInv = document.getElementById('card-tabla-inventario');
@@ -856,6 +874,13 @@
         cardTablaInv.className = autorizado
           ? 'lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden'
           : 'lg:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+      }
+
+      const colDerechaVentas = document.getElementById('col-derecha-ventas');
+      if (colDerechaVentas) {
+        colDerechaVentas.className = autorizado
+          ? 'lg:col-span-7 space-y-6'
+          : 'lg:col-span-12 space-y-6';
       }
 
       lucide.createIcons();
@@ -868,13 +893,13 @@
       select.options[1].text = `Usuario 2 (${admins[1].nombre})`;
 
       if (esAdmin()) {
+        const miIdx = obtenerIndiceAdminActual();
+        const miAdmin = admins[miIdx] || admins[0];
         document.getElementById('form-login-admin').classList.add('hidden');
         document.getElementById('panel-sesion-activa').classList.remove('hidden');
-        document.getElementById('lbl-usuario-activo').textContent = adminLogueado;
-        document.getElementById('cfg-admin1-nombre').value = admins[0].nombre;
-        document.getElementById('cfg-admin1-pin').value = admins[0].pin;
-        document.getElementById('cfg-admin2-nombre').value = admins[1].nombre;
-        document.getElementById('cfg-admin2-pin').value = admins[1].pin;
+        document.getElementById('lbl-usuario-activo').textContent = miAdmin.nombre;
+        document.getElementById('cfg-mi-nombre').value = miAdmin.nombre;
+        document.getElementById('cfg-mi-pin').value = miAdmin.pin;
       } else {
         document.getElementById('form-login-admin').classList.remove('hidden');
         document.getElementById('panel-sesion-activa').classList.add('hidden');
@@ -896,8 +921,11 @@
 
       if (adminElegido && pinIngresado === String(adminElegido.pin)) {
         adminLogueado = adminElegido.nombre;
+        adminLogueadoIdx = String(idx);
         localStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
         sessionStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
+        localStorage.setItem(SESSION_ADMIN_IDX_KEY, adminLogueadoIdx);
+        sessionStorage.setItem(SESSION_ADMIN_IDX_KEY, adminLogueadoIdx);
         cerrarModalAcceso();
         aplicarPermisosUI();
         renderizarTodo();
@@ -909,111 +937,148 @@
 
     function cerrarSesionAdmin() {
       adminLogueado = null;
+      adminLogueadoIdx = null;
       localStorage.removeItem(SESSION_ADMIN_KEY);
       sessionStorage.removeItem(SESSION_ADMIN_KEY);
+      localStorage.removeItem(SESSION_ADMIN_IDX_KEY);
+      sessionStorage.removeItem(SESSION_ADMIN_IDX_KEY);
       cerrarModalAcceso();
       aplicarPermisosUI();
       renderizarTodo();
       mostrarToast('Sesión cerrada. Cambiado a modo solo lectura.');
     }
 
-    function guardarCredencialesAdmins(e) {
+    function guardarMiCredencialAdmin(e) {
       e.preventDefault();
       if (!verificarPermisoAdmin()) return;
-      const n1 = document.getElementById('cfg-admin1-nombre').value.trim() || 'Fabricio';
-      const p1 = document.getElementById('cfg-admin1-pin').value.trim() || '1234';
-      const n2 = document.getElementById('cfg-admin2-nombre').value.trim() || 'Socio';
-      const p2 = document.getElementById('cfg-admin2-pin').value.trim() || '5678';
+      const miIdx = obtenerIndiceAdminActual();
+      const admins = [...(state.admins || getDefaultAdmins())];
+      const nuevoNombre = document.getElementById('cfg-mi-nombre').value.trim() || admins[miIdx].nombre;
+      const nuevoPin = document.getElementById('cfg-mi-pin').value.trim();
 
-      state.admins = [
-        { nombre: n1, pin: p1 },
-        { nombre: n2, pin: p2 }
-      ];
-      adminLogueado = n1;
+      if (!nuevoPin) {
+        mostrarToast('Ingresa un PIN válido', 'error');
+        return;
+      }
+
+      admins[miIdx] = { nombre: nuevoNombre, pin: nuevoPin };
+      state.admins = admins;
+      adminLogueado = nuevoNombre;
       localStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
+      sessionStorage.setItem(SESSION_ADMIN_KEY, adminLogueado);
       guardarEstado(true);
       cerrarModalAcceso();
       aplicarPermisosUI();
-      mostrarToast('Usuarios y PINs actualizados en la nube');
+      mostrarToast('Tu nombre y PIN privado se actualizaron correctamente');
     }
 
     function guardarEstado(mostrarConfirmacion = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        actualizarFooterGuardado();
-        if (dbNube) {
-          programarGuardadoNube(mostrarConfirmacion);
-        } else if (mostrarConfirmacion) {
-          mostrarToast('Cambios guardados en este dispositivo');
+        actualizarFooterGuardado(false);
+        if (dbNube && esAdmin()) {
+          clearTimeout(timerGuardadoNube);
+          timerGuardadoNube = setTimeout(() => {
+            subirEstadoANube(mostrarConfirmacion);
+          }, 300);
         }
       } catch (e) {
-        mostrarToast('No se pudo guardar en el navegador', 'error');
+        console.error('Error guardando estado:', e);
+        mostrarToast('No se pudo guardar localmente', 'error');
       }
-    }
-
-    function programarGuardadoNube(notificar = false) {
-      if (!dbNube) return;
-      clearTimeout(timerGuardadoNube);
-      timerGuardadoNube = setTimeout(async () => {
-        try {
-          ignorarSiguienteSnapshot = true;
-          await dbNube.doc(CLOUD_DOC_PATH).set({
-            ...state,
-            actualizadoPor: adminLogueado || 'Admin',
-            actualizadoEn: new Date().toISOString()
-          });
-          actualizarFooterGuardado(true);
-          if (notificar) {
-            mostrarToast('Guardado y sincronizado en vivo para todos');
-          }
-        } catch (err) {
-          console.error(err);
-          ignorarSiguienteSnapshot = false;
-          mostrarToast('Error al sincronizar con Firebase. Revisa que Firestore esté en Modo de Prueba.', 'error');
-        }
-      }, 300);
     }
 
     function guardarCambiosManual() {
       if (!verificarPermisoAdmin()) return;
+      actualizarConfig();
       guardarEstado(true);
-      const btn = document.getElementById('btn-guardar-cambios');
-      if (btn) {
-        const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span>¡Guardado!</span>';
-        lucide.createIcons();
-        setTimeout(() => {
-          btn.innerHTML = originalHTML;
-          lucide.createIcons();
-        }, 1500);
+      if (!dbNube) {
+        mostrarToast('Cambios guardados en este dispositivo');
       }
     }
 
-    function actualizarFooterGuardado(enNube = Boolean(dbNube)) {
-      const footer = document.getElementById('estado-guardado-footer');
-      if (!footer) return;
+    function actualizarFooterGuardado(enNube = false) {
+      const footerEl = document.getElementById('estado-guardado-footer');
+      if (!footerEl) return;
       const ahora = new Date();
       const hora = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (enNube) {
-        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Sincronizado en vivo con ChiquiFragances (${hora}).</span>`;
-      } else {
-        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Guardado localmente (${hora}).</span>`;
-      }
+      const texto = enNube
+        ? `Sincronizado en vivo para todos (${hora})`
+        : `Guardado en este dispositivo (${hora})`;
+      footerEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${texto}</span>`;
     }
 
     // =========================================================================
-    // CONEXIÓN CON FIREBASE FIRESTORE (TIEMPO REAL COMPARTIDO)
+    // SINCRONIZACIÓN COMPARTIDA EN LA NUBE (FIREBASE FIRESTORE)
     // =========================================================================
     function obtenerConfigNubeActiva() {
-      if (FIREBASE_CONFIG_FIJA && FIREBASE_CONFIG_FIJA.projectId) {
-        return FIREBASE_CONFIG_FIJA;
-      }
+      if (FIREBASE_CONFIG_FIJA && FIREBASE_CONFIG_FIJA.apiKey) return FIREBASE_CONFIG_FIJA;
       try {
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
         return raw ? JSON.parse(raw) : null;
-      } catch (e) {
+      } catch {
         return null;
       }
+    }
+
+    function abrirModalNube() {
+      const cfg = obtenerConfigNubeActiva();
+      const textarea = document.getElementById('input-firebase-config');
+      if (cfg) {
+        textarea.value = JSON.stringify(cfg, null, 2);
+      }
+      document.getElementById('modal-nube').classList.remove('hidden');
+    }
+
+    function cerrarModalNube() {
+      document.getElementById('modal-nube').classList.add('hidden');
+    }
+
+    function parsearFirebaseConfigTexto(texto) {
+      let limpio = texto.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+      const matchObj = limpio.match(/\{[\s\S]*\}/);
+      if (!matchObj) {
+        throw new Error('No se encontraron llaves { ... } en el texto pegado.');
+      }
+      limpio = matchObj[0];
+      try {
+        return JSON.parse(limpio);
+      } catch (_) {
+        const obj = (new Function('return (' + limpio + ')'))();
+        if (obj && typeof obj === 'object') return obj;
+        throw new Error('Formato no válido');
+      }
+    }
+
+    function guardarConfigNube() {
+      const texto = document.getElementById('input-firebase-config').value;
+      if (!texto.trim()) {
+        mostrarToast('Pega primero tu firebaseConfig', 'error');
+        return;
+      }
+      try {
+        const cfg = parsearFirebaseConfigTexto(texto);
+        if (!cfg.apiKey || !cfg.projectId) {
+          throw new Error('El código pegado no contiene apiKey o projectId');
+        }
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+        cerrarModalNube();
+        iniciarConexionNube(cfg, true);
+      } catch (e) {
+        mostrarToast('Formato inválido: asegúrate de copiar desde { hasta }', 'error');
+      }
+    }
+
+    function desconectarNube() {
+      if (unsubscribeNube) {
+        unsubscribeNube();
+        unsubscribeNube = null;
+      }
+      dbNube = null;
+      localStorage.removeItem(CLOUD_CONFIG_KEY);
+      actualizarBadgeNube(false);
+      cerrarModalNube();
+      mostrarToast('Sincronización en nube desconectada (modo local)');
     }
 
     function actualizarBadgeNube(conectado) {
@@ -1029,137 +1094,71 @@
       } else {
         pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
-        txt.textContent = 'Sin nube';
+        txt.textContent = 'Solo local';
       }
     }
 
-    function iniciarConexionNube(config) {
+    function iniciarConexionNube(cfg, subirInicial = false) {
       try {
-        if (typeof firebase === 'undefined') {
-          actualizarBadgeNube(false);
-          return;
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
         }
-        if (unsubscribeNube) {
-          unsubscribeNube();
-          unsubscribeNube = null;
-        }
-        const appName = 'lote-compartido-' + config.projectId;
-        let app = firebase.apps.find(a => a.name === appName);
-        if (!app) {
-          app = firebase.initializeApp(config, appName);
-        }
-        dbNube = firebase.firestore(app);
+        dbNube = firebase.firestore();
+        actualizarBadgeNube(true);
 
-        unsubscribeNube = dbNube.doc(CLOUD_DOC_PATH).onSnapshot((docSnap) => {
-          actualizarBadgeNube(true);
+        if (unsubscribeNube) unsubscribeNube();
+
+        const docRef = dbNube.doc(CLOUD_DOC_PATH);
+
+        if (subirInicial && esAdmin()) {
+          subirEstadoANube(true);
+        }
+
+        unsubscribeNube = docRef.onSnapshot((docSnap) => {
           if (ignorarSiguienteSnapshot) {
             ignorarSiguienteSnapshot = false;
             return;
           }
           if (docSnap.exists) {
-            const dataNube = docSnap.data();
-            state = {
-              ...getDefaultState(),
-              ...dataNube,
-              admins: Array.isArray(dataNube.admins) && dataNube.admins.length === 2 ? dataNube.admins : getDefaultAdmins(),
-              productos: Array.isArray(dataNube.productos) ? dataNube.productos : [],
-              ventas: Array.isArray(dataNube.ventas) ? dataNube.ventas : []
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            poblarInputsDesdeEstado();
-            aplicarPermisosUI();
-            renderizarTodo();
-            actualizarFooterGuardado(true);
-          } else {
-            dbNube.doc(CLOUD_DOC_PATH).set({
-              ...state,
-              actualizadoEn: new Date().toISOString()
-            });
+            const datosNube = docSnap.data();
+            if (datosNube && datosNube.payload) {
+              state = normalizarEstado(datosNube.payload);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              poblarInputsDesdeEstado();
+              aplicarPermisosUI();
+              renderizarTodo();
+              actualizarFooterGuardado(true);
+            }
+          } else if (esAdmin()) {
+            subirEstadoANube(false);
           }
-        }, (error) => {
-          console.error('Error listener Firebase:', error);
-          dbNube = null;
+        }, (err) => {
+          console.error('Error Firestore:', err);
           actualizarBadgeNube(false);
         });
       } catch (e) {
         console.error('Error iniciando Firebase:', e);
-        dbNube = null;
         actualizarBadgeNube(false);
       }
     }
 
-    function abrirModalNube() {
-      const cfg = obtenerConfigNubeActiva();
-      document.getElementById('input-firebase-config').value = cfg ? JSON.stringify(cfg, null, 2) : '';
-      document.getElementById('modal-nube').classList.remove('hidden');
-    }
-
-    function cerrarModalNube() {
-      document.getElementById('modal-nube').classList.add('hidden');
-    }
-
-    function parsearFirebaseConfigTexto(texto) {
-      const limpio = texto
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/\/\/.*$/gm, '')
-        .trim();
-
-      const matchConfig = limpio.match(/firebaseConfig\s*=\s*(\{[\s\S]*?\})/);
-      let bloque = matchConfig ? matchConfig[1] : null;
-
-      if (!bloque) {
-        const inicio = limpio.indexOf('{');
-        const fin = limpio.lastIndexOf('}');
-        if (inicio !== -1 && fin !== -1 && fin > inicio) {
-          bloque = limpio.slice(inicio, fin + 1);
-        } else if (limpio.includes('apiKey')) {
-          bloque = `{${limpio}}`;
-        } else {
-          return null;
-        }
-      }
-
+    async function subirEstadoANube(mostrarConfirmacion = false) {
+      if (!dbNube || !esAdmin()) return;
       try {
-        return JSON.parse(bloque);
-      } catch (e) {
-        const jsonNormalizado = bloque
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*}/g, '}');
-        return JSON.parse(jsonNormalizado);
-      }
-    }
-
-    function guardarConfigNube() {
-      if (!verificarPermisoAdmin()) return;
-      const raw = document.getElementById('input-firebase-config').value;
-      try {
-        const cfg = parsearFirebaseConfigTexto(raw);
-        if (!cfg || !cfg.projectId || !cfg.apiKey) {
-          mostrarToast('No se encontró apiKey o projectId. Copia el bloque firebaseConfig completo.', 'error');
-          return;
+        ignorarSiguienteSnapshot = true;
+        await dbNube.doc(CLOUD_DOC_PATH).set({
+          payload: state,
+          updatedAt: new Date().toISOString()
+        });
+        actualizarFooterGuardado(true);
+        if (mostrarConfirmacion) {
+          mostrarToast('Guardado y actualizado en vivo para todos');
         }
-        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
-        cerrarModalNube();
-        iniciarConexionNube(cfg);
-        mostrarToast('Conectando con la nube compartida...');
       } catch (e) {
-        mostrarToast('No se pudo leer el código. Revisa que esté completo.', 'error');
+        ignorarSiguienteSnapshot = false;
+        console.error('Error subiendo a nube:', e);
+        mostrarToast('Error al sincronizar con la nube', 'error');
       }
-    }
-
-    function desconectarNube() {
-      if (!verificarPermisoAdmin()) return;
-      if (unsubscribeNube) {
-        unsubscribeNube();
-        unsubscribeNube = null;
-      }
-      dbNube = null;
-      localStorage.removeItem(CLOUD_CONFIG_KEY);
-      actualizarBadgeNube(false);
-      actualizarFooterGuardado(false);
-      cerrarModalNube();
-      mostrarToast('Sincronización en nube desconectada (modo local)');
     }
 
     // =========================================================================
@@ -1167,40 +1166,47 @@
     // =========================================================================
     function formatPEN(monto) {
       const val = Number(monto) || 0;
-      const signo = val < -0.004 ? '-' : '';
-      return `${signo}S/ ${Math.abs(val).toFixed(2)}`;
+      return 'S/ ' + val.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
     function formatPENConSigno(monto) {
       const val = Number(monto) || 0;
-      if (val > 0.004) return `+S/ ${val.toFixed(2)}`;
-      if (val < -0.004) return `-S/ ${Math.abs(val).toFixed(2)}`;
+      const absStr = Math.abs(val).toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      if (val > 0.004) return '+S/ ' + absStr;
+      if (val < -0.004) return '-S/ ' + absStr;
       return 'S/ 0.00';
     }
 
     function escapeHTML(str) {
-      return String(str || '')
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&#039;');
     }
 
-    function mostrarToast(mensaje, tipo = 'ok') {
+    function mostrarToast(mensaje, tipo = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colores = tipo === 'error'
-        ? 'bg-rose-600 text-white'
-        : 'bg-slate-900 text-white border border-slate-700';
-      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${colores}`;
-      toast.innerHTML = `<span>${escapeHTML(mensaje)}</span>`;
+      const bgClass = tipo === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+      toast.className = `toast-enter ${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${tipo === 'error' ? 'bg-rose-200' : 'bg-emerald-400'}"></span>
+        <span>${escapeHTML(mensaje)}</span>
+      `;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 250);
-      }, 2800);
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
     }
 
     function toggleMenuReset() {
@@ -1211,7 +1217,7 @@
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('menu-reset');
       const btn = document.getElementById('btn-menu-reset');
-      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
         menu.classList.add('hidden');
       }
     });
@@ -1234,10 +1240,11 @@
         btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
         btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
       }
+      lucide.createIcons();
     }
 
     // =========================================================================
-    // CÁLCULOS FINANCIEROS 50/50
+    // CÁLCULOS FINANCIEROS Y DE EQUIDAD 50/50
     // =========================================================================
     function calcularTodo() {
       const costoTotal = Math.max(0, Number(state.costoTotal) || 0);
@@ -1247,78 +1254,76 @@
       const sumaAportes = aporte1 + aporte2;
       const costoPromedio = costoTotal / unidadesTotal;
 
-      let invUnidades = 0;
-      let invCostoTotal = 0;
-      let invVentaTotal = 0;
-      state.productos.forEach(p => {
-        const cant = Math.max(0, parseInt(p.cantidad, 10) || 0);
-        const compra = Math.max(0, Number(p.precioCompra) || 0);
-        const venta = Math.max(0, Number(p.precioVenta) || 0);
-        invUnidades += cant;
-        invCostoTotal += cant * compra;
-        invVentaTotal += cant * venta;
-      });
+      // Diferencial de aporte respecto al 50/50
+      const mitadAportes = sumaAportes / 2;
+      const diferencialS1 = aporte1 - mitadAportes;
 
-      let totalRecaudado = 0;
+      // Ventas registradas
+      const unidadesVendidas = state.ventas.length;
+      const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
+      const totalRecaudado = state.ventas.reduce((acc, v) => acc + (Number(v.precio) || 0), 0);
+      const gananciaNetaLote = totalRecaudado - costoTotal;
+
+      // Cobros por socio
       let cobradoS1 = 0;
       let cobradoS2 = 0;
       let cobradoComun = 0;
 
       state.ventas.forEach(v => {
-        const precio = Math.max(0, Number(v.precio) || 0);
-        totalRecaudado += precio;
+        const precio = Number(v.precio) || 0;
         if (v.cobrador === 'socio1') cobradoS1 += precio;
         else if (v.cobrador === 'socio2') cobradoS2 += precio;
         else cobradoComun += precio;
       });
 
-      const unidadesVendidas = state.ventas.length;
-      const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
-      const gananciaNetaLote = totalRecaudado - costoTotal;
-
-      const mitadAportes = sumaAportes / 2;
-      const diferencialS1 = aporte1 - mitadAportes;
-      const diferencialS2 = aporte2 - mitadAportes;
-
       const mitadVentas = totalRecaudado / 2;
       const correspondeS1 = mitadVentas + diferencialS1;
-      const correspondeS2 = mitadVentas + diferencialS2;
+      const correspondeS2 = mitadVentas - diferencialS1;
 
-      const enManoS1 = cobradoS1 + (cobradoComun / 2);
-      const saldoCajaS1 = correspondeS1 - enManoS1;
+      const efectivoEnManoS1 = cobradoS1 + (cobradoComun / 2);
+      const saldoCajaS1 = correspondeS1 - efectivoEnManoS1;
+
+      const netoFinalS1 = (correspondeS1 - aporte1);
+      const netoFinalS2 = (correspondeS2 - aporte2);
+
+      // Totales del inventario
+      const invUnidades = state.productos.reduce((acc, p) => acc + (parseInt(p.cantidad, 10) || 0), 0);
+      const invCostoTotal = state.productos.reduce((acc, p) => acc + ((Number(p.precioCompra) || 0) * (parseInt(p.cantidad, 10) || 0)), 0);
+      const invVentaTotal = state.productos.reduce((acc, p) => acc + ((Number(p.precioVenta) || 0) * (parseInt(p.cantidad, 10) || 0)), 0);
 
       return {
         costoTotal,
         unidadesTotal,
-        costoPromedio,
         aporte1,
         aporte2,
         sumaAportes,
-        invUnidades,
-        invCostoTotal,
-        invVentaTotal,
+        costoPromedio,
+        diferencialS1,
+        unidadesVendidas,
+        unidadesRestantes,
         totalRecaudado,
+        gananciaNetaLote,
         cobradoS1,
         cobradoS2,
         cobradoComun,
-        unidadesVendidas,
-        unidadesRestantes,
-        gananciaNetaLote,
-        diferencialS1,
-        diferencialS2,
         mitadVentas,
         correspondeS1,
         correspondeS2,
-        saldoCajaS1
+        saldoCajaS1,
+        netoFinalS1,
+        netoFinalS2,
+        invUnidades,
+        invCostoTotal,
+        invVentaTotal
       };
     }
 
     // =========================================================================
-    // GESTIÓN DE CONFIGURACIÓN DEL LOTE
+    // ACCIONES DE CONFIGURACIÓN DEL LOTE
     // =========================================================================
     function poblarInputsDesdeEstado() {
-      document.getElementById('input-socio1').value = state.socio1 || 'Fabricio';
-      document.getElementById('input-socio2').value = state.socio2 || 'Socio';
+      document.getElementById('input-socio1').value = state.socio1;
+      document.getElementById('input-socio2').value = state.socio2;
       document.getElementById('input-costo-total').value = state.costoTotal;
       document.getElementById('input-unidades-total').value = state.unidadesTotal;
       document.getElementById('input-aporte1').value = state.aporte1;
@@ -1326,10 +1331,7 @@
     }
 
     function actualizarConfig() {
-      if (!verificarPermisoAdmin()) {
-        poblarInputsDesdeEstado();
-        return;
-      }
+      if (!esAdmin()) return;
       state.socio1 = document.getElementById('input-socio1').value.trim() || 'Fabricio';
       state.socio2 = document.getElementById('input-socio2').value.trim() || 'Socio';
       state.costoTotal = Math.max(0, parseFloat(document.getElementById('input-costo-total').value) || 0);
@@ -1343,40 +1345,40 @@
 
     function igualarAportesMitad() {
       if (!verificarPermisoAdmin()) return;
-      const mitad = Number((state.costoTotal / 2).toFixed(2));
-      state.aporte1 = mitad;
-      state.aporte2 = Number((state.costoTotal - mitad).toFixed(2));
-      poblarInputsDesdeEstado();
-      guardarEstado();
-      renderizarTodo();
-      mostrarToast(`Aportes divididos al 50/50: ${formatPEN(state.aporte1)} cada uno`);
+      const costo = Math.max(0, parseFloat(document.getElementById('input-costo-total').value) || 0);
+      const mitad = Number((costo / 2).toFixed(2));
+      const resto = Number((costo - mitad).toFixed(2));
+      document.getElementById('input-aporte1').value = mitad;
+      document.getElementById('input-aporte2').value = resto;
+      actualizarConfig();
+      mostrarToast(`Aportes divididos 50/50: ${formatPEN(mitad)} c/u`);
     }
 
     function sincronizarLoteDesdeCatalogo() {
       if (!verificarPermisoAdmin()) return;
-      if (state.productos.length === 0) {
-        mostrarToast('Primero agrega productos en la pestaña Inventario', 'error');
+      const calc = calcularTodo();
+      if (calc.invUnidades <= 0) {
+        mostrarToast('Agrega primero perfumes al inventario', 'error');
         return;
       }
-      const calc = calcularTodo();
       state.costoTotal = Number(calc.invCostoTotal.toFixed(2));
-      state.unidadesTotal = Math.max(1, calc.invUnidades);
+      state.unidadesTotal = calc.invUnidades;
       const mitad = Number((state.costoTotal / 2).toFixed(2));
       state.aporte1 = mitad;
       state.aporte2 = Number((state.costoTotal - mitad).toFixed(2));
-
       poblarInputsDesdeEstado();
       guardarEstado(true);
       renderizarTodo();
-      mostrarToast(`Lote actualizado: ${state.unidadesTotal} unid. por ${formatPEN(state.costoTotal)}`);
+      mostrarToast(`Lote actualizado desde inventario: ${calc.invUnidades} unid. • ${formatPEN(state.costoTotal)}`);
     }
 
     // =========================================================================
-    // GESTIÓN DE INVENTARIO (PRODUCTOS: VALOR DE COMPRA Y VENTA)
+    // ACCIONES DE INVENTARIO (VALOR DE COMPRA Y VALOR DE VENTA)
     // =========================================================================
     function guardarProducto(e) {
       e.preventDefault();
       if (!verificarPermisoAdmin()) return;
+
       const editId = document.getElementById('prod-edit-id').value;
       const nombre = document.getElementById('prod-nombre').value.trim();
       const precioCompra = Math.max(0, parseFloat(document.getElementById('prod-compra').value) || 0);
@@ -1388,15 +1390,10 @@
       if (editId) {
         const idx = state.productos.findIndex(p => p.id === editId);
         if (idx !== -1) {
-          state.productos[idx] = {
-            ...state.productos[idx],
-            nombre,
-            precioCompra,
-            precioVenta,
-            cantidad
-          };
+          state.productos[idx] = { id: editId, nombre, precioCompra, precioVenta, cantidad };
         }
-        mostrarToast('Perfume actualizado en el inventario');
+        cancelarEdicionProducto();
+        mostrarToast('Perfume actualizado en inventario');
       } else {
         state.productos.push({
           id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1405,37 +1402,39 @@
           precioVenta,
           cantidad
         });
+        document.getElementById('form-producto').reset();
+        document.getElementById('prod-cantidad').value = 1;
         mostrarToast('Perfume agregado al inventario');
       }
 
-      cancelarEdicionProducto();
       guardarEstado(true);
       renderizarTodo();
     }
 
     function editarProducto(id) {
       if (!verificarPermisoAdmin()) return;
-      const prod = state.productos.find(p => p.id === id);
-      if (!prod) return;
-      document.getElementById('prod-edit-id').value = prod.id;
-      document.getElementById('prod-nombre').value = prod.nombre;
-      document.getElementById('prod-compra').value = prod.precioCompra;
-      document.getElementById('prod-venta').value = prod.precioVenta;
-      document.getElementById('prod-cantidad').value = prod.cantidad;
+      const p = state.productos.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('prod-edit-id').value = p.id;
+      document.getElementById('prod-nombre').value = p.nombre;
+      document.getElementById('prod-compra').value = p.precioCompra;
+      document.getElementById('prod-venta').value = p.precioVenta;
+      document.getElementById('prod-cantidad').value = p.cantidad;
 
       document.getElementById('titulo-form-producto').textContent = 'Editar Perfume del Inventario';
-      document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
       document.getElementById('btn-cancelar-edicion-prod').classList.remove('hidden');
+      document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
       lucide.createIcons();
     }
 
     function cancelarEdicionProducto() {
-      document.getElementById('form-producto').reset();
       document.getElementById('prod-edit-id').value = '';
+      document.getElementById('form-producto').reset();
       document.getElementById('prod-cantidad').value = 1;
       document.getElementById('titulo-form-producto').textContent = 'Agregar Perfume al Inventario';
-      document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>';
       document.getElementById('btn-cancelar-edicion-prod').classList.add('hidden');
+      document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>';
       lucide.createIcons();
     }
 
@@ -1447,68 +1446,69 @@
       }
       guardarEstado(true);
       renderizarTodo();
-      mostrarToast('Producto eliminado del inventario');
+      mostrarToast('Perfume eliminado del inventario');
     }
 
     function venderDesdeInventario(prodId) {
       if (!verificarPermisoAdmin()) return;
-      const prod = state.productos.find(p => p.id === prodId);
-      if (!prod) return;
+      const p = state.productos.find(item => item.id === prodId);
+      if (!p) return;
+
       cambiarPestana('ventas');
-      const select = document.getElementById('venta-select-producto');
-      if (select) {
-        select.value = prod.id;
-      }
-      document.getElementById('venta-prod-id').value = prod.id;
-      document.getElementById('venta-nombre').value = prod.nombre;
-      document.getElementById('venta-precio').value = prod.precioVenta;
-      document.getElementById('venta-costo-ref').value = prod.precioCompra;
-      document.getElementById('venta-precio').focus();
-      mostrarToast(`Listo para registrar venta de ${prod.nombre}`);
+      cancelarEdicionVenta();
+      const sel = document.getElementById('venta-select-producto');
+      if (sel) sel.value = p.id;
+      document.getElementById('venta-prod-id').value = p.id;
+      document.getElementById('venta-nombre').value = p.nombre;
+      document.getElementById('venta-precio').value = p.precioVenta;
+      document.getElementById('venta-costo-ref').value = p.precioCompra;
+      document.getElementById('form-venta').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      mostrarToast(`Listo para registrar venta de "${p.nombre}"`);
     }
 
     // =========================================================================
-    // GESTIÓN DE VENTAS
+    // ACCIONES DE VENTAS
     // =========================================================================
     function seleccionarProductoEnVenta() {
-      const prodId = document.getElementById('venta-select-producto').value;
-      document.getElementById('venta-prod-id').value = prodId;
-      if (!prodId) return;
-      const prod = state.productos.find(p => p.id === prodId);
-      if (!prod) return;
-
-      document.getElementById('venta-nombre').value = prod.nombre;
-      document.getElementById('venta-precio').value = prod.precioVenta;
-      document.getElementById('venta-costo-ref').value = prod.precioCompra;
+      const sel = document.getElementById('venta-select-producto');
+      const prodId = sel.value;
+      if (!prodId) {
+        document.getElementById('venta-prod-id').value = '';
+        return;
+      }
+      const p = state.productos.find(item => item.id === prodId);
+      if (p) {
+        document.getElementById('venta-prod-id').value = p.id;
+        document.getElementById('venta-nombre').value = p.nombre;
+        document.getElementById('venta-precio').value = p.precioVenta;
+        document.getElementById('venta-costo-ref').value = p.precioCompra;
+      }
     }
 
     function guardarVenta(e) {
       e.preventDefault();
       if (!verificarPermisoAdmin()) return;
+
       const editId = document.getElementById('venta-edit-id').value;
-      const prodId = document.getElementById('venta-prod-id').value || '';
+      const prodId = document.getElementById('venta-prod-id').value || null;
       const nombre = document.getElementById('venta-nombre').value.trim();
-      const precio = Math.max(0.01, parseFloat(document.getElementById('venta-precio').value) || 0);
+      const precio = parseFloat(document.getElementById('venta-precio').value);
       const cobrador = document.getElementById('venta-cobrador').value;
       const costoRefInput = document.getElementById('venta-costo-ref').value;
-      const costoRef = costoRefInput !== '' ? Math.max(0, parseFloat(costoRefInput) || 0) : null;
+      const costoRef = costoRefInput !== '' ? Math.max(0, parseFloat(costoRefInput)) : null;
       const nota = document.getElementById('venta-nota').value.trim();
 
-      if (!nombre) return;
+      if (!nombre || isNaN(precio) || precio <= 0) {
+        mostrarToast('Ingresa el producto y un precio de venta válido', 'error');
+        return;
+      }
 
       if (editId) {
         const idx = state.ventas.findIndex(v => v.id === editId);
         if (idx !== -1) {
-          state.ventas[idx] = {
-            ...state.ventas[idx],
-            prodId,
-            nombre,
-            precio,
-            cobrador,
-            costoRef,
-            nota
-          };
+          state.ventas[idx] = { id: editId, prodId, nombre, precio, cobrador, costoRef, nota };
         }
+        cancelarEdicionVenta();
         mostrarToast('Venta actualizada');
       } else {
         state.ventas.push({
@@ -1520,10 +1520,11 @@
           costoRef,
           nota
         });
-        mostrarToast('Venta registrada correctamente');
+        document.getElementById('form-venta').reset();
+        document.getElementById('venta-prod-id').value = '';
+        mostrarToast('Venta registrada');
       }
 
-      cancelarEdicionVenta();
       guardarEstado(true);
       renderizarTodo();
     }
@@ -1532,10 +1533,11 @@
       if (!verificarPermisoAdmin()) return;
       const v = state.ventas.find(item => item.id === id);
       if (!v) return;
+
       document.getElementById('venta-edit-id').value = v.id;
       document.getElementById('venta-prod-id').value = v.prodId || '';
-      const select = document.getElementById('venta-select-producto');
-      if (select) select.value = v.prodId || '';
+      const sel = document.getElementById('venta-select-producto');
+      if (sel) sel.value = v.prodId || '';
 
       document.getElementById('venta-nombre').value = v.nombre;
       document.getElementById('venta-precio').value = v.precio;
@@ -1543,19 +1545,21 @@
       document.getElementById('venta-costo-ref').value = v.costoRef !== null && v.costoRef !== undefined ? v.costoRef : '';
       document.getElementById('venta-nota').value = v.nota || '';
 
-      document.getElementById('titulo-form-venta').textContent = 'Editar venta registrada';
-      document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
+      document.getElementById('titulo-form-venta').textContent = 'Editando venta registrada';
       document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+      document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
       lucide.createIcons();
     }
 
     function cancelarEdicionVenta() {
-      document.getElementById('form-venta').reset();
       document.getElementById('venta-edit-id').value = '';
       document.getElementById('venta-prod-id').value = '';
+      const sel = document.getElementById('venta-select-producto');
+      if (sel) sel.value = '';
+      document.getElementById('form-venta').reset();
       document.getElementById('titulo-form-venta').textContent = 'Registrar nueva venta';
-      document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i><span>Agregar Venta</span>';
       document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+      document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i><span>Agregar Venta</span>';
       lucide.createIcons();
     }
 
@@ -1571,41 +1575,38 @@
     }
 
     // =========================================================================
-    // RENDERIZADO DE LA INTERFAZ
+    // RENDERIZADO COMPLETO DE LA INTERFAZ
     // =========================================================================
     function renderizarTodo() {
       const calc = calcularTodo();
       const autorizado = esAdmin();
 
-      document.getElementById('badge-tab-productos').textContent = calc.invUnidades;
-      document.getElementById('lbl-total-modelos').textContent = state.productos.length;
-
+      // Etiquetas dinámicas con nombres de socios
       document.getElementById('lbl-aporte-s1').textContent = `Aporte ${state.socio1} (S/)`;
       document.getElementById('lbl-aporte-s2').textContent = `Aporte ${state.socio2} (S/)`;
+      document.getElementById('card-s1-nombre').textContent = state.socio1;
+      document.getElementById('card-s2-nombre').textContent = state.socio2;
 
       const selectCobrador = document.getElementById('venta-cobrador');
-      const valorActualCobrador = selectCobrador.value;
-      selectCobrador.options[0].text = `${state.socio1} (Socio 1)`;
-      selectCobrador.options[1].text = `${state.socio2} (Socio 2)`;
-      selectCobrador.value = valorActualCobrador;
+      if (selectCobrador && selectCobrador.options.length >= 2) {
+        selectCobrador.options[0].text = `${state.socio1} (Socio 1)`;
+        selectCobrador.options[1].text = `${state.socio2} (Socio 2)`;
+      }
 
+      document.getElementById('venta-costo-ref').placeholder = calc.costoPromedio.toFixed(2);
+      document.getElementById('badge-tab-productos').textContent = calc.invUnidades;
+      document.getElementById('lbl-total-modelos').textContent = state.productos.length;
+      document.getElementById('txt-resumen-catalogo').textContent = `${calc.invUnidades} unid. • ${formatPEN(calc.invCostoTotal)}`;
+
+      // Alerta cuadre de aportes
       const alertaCuadre = document.getElementById('alerta-cuadre-compra');
-      const txtSumaAportes = document.getElementById('txt-suma-aportes');
-      txtSumaAportes.textContent = formatPEN(calc.sumaAportes);
       const difCompra = calc.sumaAportes - calc.costoTotal;
       if (Math.abs(difCompra) < 0.01) {
         alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between tabular-nums';
+        alertaCuadre.innerHTML = `<span>Suma aportada (cuadra exacto):</span><span class="font-bold">${formatPEN(calc.sumaAportes)}</span>`;
       } else {
         alertaCuadre.className = 'mt-2 text-xs rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200 flex items-center justify-between tabular-nums';
-      }
-
-      const boxSync = document.getElementById('box-sync-catalogo');
-      if (autorizado && state.productos.length > 0) {
-        boxSync.classList.remove('hidden');
-        document.getElementById('txt-resumen-catalogo').textContent =
-          `${calc.invUnidades} unid. • Compra: ${formatPEN(calc.invCostoTotal)} • Venta est.: ${formatPEN(calc.invVentaTotal)}`;
-      } else {
-        boxSync.classList.add('hidden');
+        alertaCuadre.innerHTML = `<span>Suma aportada (dif. ${formatPENConSigno(difCompra)}):</span><span class="font-bold">${formatPEN(calc.sumaAportes)}</span>`;
       }
 
       // KPIs Superiores
@@ -1640,60 +1641,80 @@
         document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${state.socio2} (puso más capital)`;
       }
 
-      // Banner de liquidación
-      const textoBanner = document.getElementById('texto-accion-directa');
+      // Banner Acción Directa en Liquidación
+      const textoAccion = document.getElementById('texto-accion-directa');
       if (absDif < 0.01) {
-        textoBanner.innerHTML = `<strong>Aportes nivelados (50/50):</strong> Ambos pusieron el mismo capital (${formatPEN(calc.aporte1)}). Todo lo recaudado de las ventas se divide <strong>50% y 50% limpio</strong>.`;
-      } else if (calc.diferencialS1 > 0) {
-        textoBanner.innerHTML = `<strong>Ajuste por aporte inicial:</strong> ${escapeHTML(state.socio1)} aportó ${formatPEN(calc.diferencialS1)} más de la mitad. Se le devuelve esa diferencia automáticamente al repartir las ventas.`;
+        textoAccion.innerHTML = `<strong>Aportes nivelados al 50/50:</strong> Ambos pusieron el mismo capital (${formatPEN(calc.aporte1)}). Todo el dinero que entre de las ventas se divide exactamente <strong>mitad y mitad</strong>.`;
       } else {
-        textoBanner.innerHTML = `<strong>Ajuste por aporte inicial:</strong> ${escapeHTML(state.socio2)} aportó ${formatPEN(calc.diferencialS2)} más de la mitad. Se le devuelve esa diferencia automáticamente al repartir las ventas.`;
+        const acreedor = calc.diferencialS1 > 0 ? state.socio1 : state.socio2;
+        const deudor = calc.diferencialS1 > 0 ? state.socio2 : state.socio1;
+        textoAccion.innerHTML = `<strong>Ajuste automático activo:</strong> ${acreedor} aportó <strong>${formatPEN(absDif)}</strong> más que ${deudor} en la compra. Ese monto se compensa automáticamente a favor de ${acreedor} al repartir las ventas.`;
       }
 
       // Tarjetas de Socios
-      document.getElementById('card-s1-nombre').textContent = state.socio1;
       document.getElementById('card-s1-aporte').textContent = formatPEN(calc.aporte1);
       document.getElementById('card-s1-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
       document.getElementById('card-s1-ajuste').textContent = formatPENConSigno(calc.diferencialS1);
+      document.getElementById('card-s1-ajuste').className = `font-semibold ${calc.diferencialS1 >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
       document.getElementById('card-s1-corresponde').textContent = formatPEN(calc.correspondeS1);
-      document.getElementById('card-s1-cobrado').textContent = formatPEN(calc.cobradoS1);
-      document.getElementById('card-s1-tag').textContent = absDif < 0.01 ? '50% limpio' : formatPENConSigno(calc.diferencialS1);
+      document.getElementById('card-s1-cobrado').textContent = formatPEN(calc.cobradoS1 + calc.cobradoComun / 2);
 
-      document.getElementById('card-s2-nombre').textContent = state.socio2;
-      document.getElementById('card-s2-aporte').textContent = formatPEN(calc.aporte2);
-      document.getElementById('card-s2-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
-      document.getElementById('card-s2-ajuste').textContent = formatPENConSigno(calc.diferencialS2);
-      document.getElementById('card-s2-corresponde').textContent = formatPEN(calc.correspondeS2);
-      document.getElementById('card-s2-cobrado').textContent = formatPEN(calc.cobradoS2);
-      document.getElementById('card-s2-tag').textContent = absDif < 0.01 ? '50% limpio' : formatPENConSigno(calc.diferencialS2);
-
-      // Liquidación de Caja Actual
-      const txtCaja = document.getElementById('txt-liquidacion-caja');
-      if (calc.totalRecaudado < 0.01 && absDif < 0.01) {
-        txtCaja.textContent = 'Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.';
-      } else if (Math.abs(calc.saldoCajaS1) < 0.01) {
-        txtCaja.innerHTML = `<span class="text-emerald-400 font-bold">¡Cuentas cuadradas!</span> Ningún socio debe transferir dinero al otro en este momento.`;
-      } else if (calc.saldoCajaS1 > 0) {
-        txtCaja.innerHTML = `<strong class="text-emerald-400">${escapeHTML(state.socio2)}</strong> debe transferir <strong class="text-white text-base underline">${formatPEN(calc.saldoCajaS1)}</strong> a <strong class="text-emerald-400">${escapeHTML(state.socio1)}</strong> para quedar 50/50 exacto.`;
+      const tagS1 = document.getElementById('card-s1-tag');
+      if (absDif < 0.01) {
+        tagS1.textContent = '50% limpio';
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      } else if (calc.diferencialS1 > 0) {
+        tagS1.textContent = `+${formatPEN(absDif)} a favor`;
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
       } else {
-        txtCaja.innerHTML = `<strong class="text-emerald-400">${escapeHTML(state.socio1)}</strong> debe transferir <strong class="text-white text-base underline">${formatPEN(Math.abs(calc.saldoCajaS1))}</strong> a <strong class="text-emerald-400">${escapeHTML(state.socio2)}</strong> para quedar 50/50 exacto.`;
+        tagS1.textContent = `-${formatPEN(absDif)} ajuste`;
+        tagS1.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
       }
 
-      // Prueba de Equidad
-      const netoS1 = calc.correspondeS1 - calc.aporte1;
-      const netoS2 = calc.correspondeS2 - calc.aporte2;
+      document.getElementById('card-s2-aporte').textContent = formatPEN(calc.aporte2);
+      document.getElementById('card-s2-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
+      document.getElementById('card-s2-ajuste').textContent = formatPENConSigno(-calc.diferencialS1);
+      document.getElementById('card-s2-ajuste').className = `font-semibold ${-calc.diferencialS1 >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('card-s2-corresponde').textContent = formatPEN(calc.correspondeS2);
+      document.getElementById('card-s2-cobrado').textContent = formatPEN(calc.cobradoS2 + calc.cobradoComun / 2);
+
+      const tagS2 = document.getElementById('card-s2-tag');
+      if (absDif < 0.01) {
+        tagS2.textContent = '50% limpio';
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      } else if (-calc.diferencialS1 > 0) {
+        tagS2.textContent = `+${formatPEN(absDif)} a favor`;
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+      } else {
+        tagS2.textContent = `-${formatPEN(absDif)} ajuste`;
+        tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
+      }
+
+      // Liquidación de caja actual
+      const txtCaja = document.getElementById('txt-liquidacion-caja');
+      if (calc.totalRecaudado === 0 && absDif < 0.01) {
+        txtCaja.innerHTML = `Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.`;
+      } else if (Math.abs(calc.saldoCajaS1) < 0.01) {
+        txtCaja.innerHTML = `<span class="text-emerald-400 font-bold">¡Cuentas cuadradas!</span> Cada socio ya tiene en su poder exactamente el efectivo que le corresponde hasta hoy.`;
+      } else if (calc.saldoCajaS1 > 0) {
+        txtCaja.innerHTML = `Para cuadrar la caja hoy, <strong class="text-amber-300">${escapeHTML(state.socio2)}</strong> debe transferir <strong class="text-emerald-400 text-base">${formatPEN(calc.saldoCajaS1)}</strong> a <strong class="text-white">${escapeHTML(state.socio1)}</strong>.`;
+      } else {
+        txtCaja.innerHTML = `Para cuadrar la caja hoy, <strong class="text-amber-300">${escapeHTML(state.socio1)}</strong> debe transferir <strong class="text-emerald-400 text-base">${formatPEN(Math.abs(calc.saldoCajaS1))}</strong> a <strong class="text-white">${escapeHTML(state.socio2)}</strong>.`;
+      }
+
+      // Prueba de Equidad 50/50
       document.getElementById('txt-prueba-equidad').innerHTML = `
-        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio1)}:</span><strong>${formatPENConSigno(netoS1)}</strong></div>
-        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio2)}:</span><strong>${formatPENConSigno(netoS2)}</strong></div>
-        <div class="pt-1 border-t border-emerald-200/80 text-[11px] text-emerald-800">Ambos socios quedan exactamente con el mismo resultado neto.</div>
+        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio1)}:</span><strong>${formatPENConSigno(calc.netoFinalS1)}</strong></div>
+        <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio2)}:</span><strong>${formatPENConSigno(calc.netoFinalS2)}</strong></div>
+        <div class="pt-1 border-t border-emerald-200/80 text-[11px] text-emerald-800">Ambos terminan con exactamente el mismo resultado neto (50/50).</div>
       `;
 
+      // Badge stock ventas
       document.getElementById('badge-stock-ventas').textContent = `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
 
       renderizarSelectorProductos();
       renderizarTablaVentas(calc, autorizado);
       renderizarTablaInventario(calc, autorizado);
-
       lucide.createIcons();
     }
 
@@ -1719,10 +1740,78 @@
       select.value = valorPrevio;
     }
 
+    // =========================================================================
+    // EDICIÓN RÁPIDA EN LÍNEA AL HACER CLIC ENCIMA DEL PRECIO
+    // =========================================================================
+    function activarEdicionPrecioEnLinea(celdaEl, tipo, id, campo) {
+      if (!esAdmin()) return;
+      if (celdaEl.querySelector('input')) return;
+
+      let valorActual = 0;
+      if (tipo === 'producto') {
+        const prod = state.productos.find(p => p.id === id);
+        if (!prod) return;
+        valorActual = Number(prod[campo]) || 0;
+      } else if (tipo === 'venta') {
+        const vta = state.ventas.find(v => v.id === id);
+        if (!vta) return;
+        valorActual = Number(vta[campo]) || 0;
+      }
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = '0.01';
+      input.min = tipo === 'venta' ? '0.01' : '0';
+      input.value = valorActual.toFixed(2);
+      input.className = 'w-24 px-2 py-1 text-right text-xs sm:text-sm font-bold tabular-nums rounded-lg border-2 border-emerald-500 bg-white text-slate-900 shadow-xs outline-none';
+
+      let finalizado = false;
+      const confirmar = () => {
+        if (finalizado) return;
+        finalizado = true;
+        const nuevoValor = Math.max(tipo === 'venta' ? 0.01 : 0, parseFloat(input.value) || 0);
+        if (Math.abs(nuevoValor - valorActual) > 0.001) {
+          if (tipo === 'producto') {
+            const idx = state.productos.findIndex(p => p.id === id);
+            if (idx !== -1) state.productos[idx][campo] = nuevoValor;
+          } else if (tipo === 'venta') {
+            const idx = state.ventas.findIndex(v => v.id === id);
+            if (idx !== -1) state.ventas[idx][campo] = nuevoValor;
+          }
+          guardarEstado(true);
+          mostrarToast(`Precio actualizado a ${formatPEN(nuevoValor)}`);
+        }
+        renderizarTodo();
+      };
+
+      const cancelar = () => {
+        if (finalizado) return;
+        finalizado = true;
+        renderizarTodo();
+      };
+
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          confirmar();
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          cancelar();
+        }
+      });
+      input.addEventListener('blur', confirmar);
+      input.addEventListener('click', (ev) => ev.stopPropagation());
+
+      celdaEl.innerHTML = '';
+      celdaEl.appendChild(input);
+      input.focus();
+      input.select();
+    }
+
     function renderizarTablaVentas(calc, autorizado) {
       const tbody = document.getElementById('tabla-ventas-body');
       const tfoot = document.getElementById('tabla-ventas-foot');
-      const colsTotales = autorizado ? 6 : 5;
+      const colsTotales = autorizado ? 6 : 4;
 
       if (state.ventas.length === 0) {
         tbody.innerHTML = `
@@ -1751,6 +1840,14 @@
           badgeCobrador = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Caja común</span>`;
         }
 
+        const celdaPrecioVenta = autorizado
+          ? `<td onclick="activarEdicionPrecioEnLinea(this, 'venta', '${escapeHTML(v.id)}', 'precio')" title="Clic para editar precio" class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums cursor-pointer hover:bg-emerald-50 hover:text-emerald-700 rounded-lg transition">${formatPEN(v.precio)}</td>`
+          : `<td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(v.precio)}</td>`;
+
+        const celdaGanancia = autorizado
+          ? `<td class="py-3 px-3.5 text-right tabular-nums ${ganancia >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">${formatPENConSigno(ganancia)}</td>`
+          : '';
+
         const celdaAcciones = autorizado ? `
           <td class="py-3 px-3.5 text-center">
             <div class="inline-flex items-center gap-1">
@@ -1772,10 +1869,8 @@
               ${v.nota ? `<div class="text-[11px] text-slate-400">${escapeHTML(v.nota)}</div>` : ''}
             </td>
             <td class="py-3 px-3.5">${badgeCobrador}</td>
-            <td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(v.precio)}</td>
-            <td class="py-3 px-3.5 text-right hidden sm:table-cell tabular-nums ${ganancia >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">
-              ${formatPENConSigno(ganancia)}
-            </td>
+            ${celdaPrecioVenta}
+            ${celdaGanancia}
             ${celdaAcciones}
           </tr>
         `;
@@ -1785,8 +1880,7 @@
         <tr>
           <td colspan="3" class="py-3 px-3.5 text-slate-700">TOTAL RECAUDADO (${state.ventas.length} ventas)</td>
           <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.totalRecaudado)}</td>
-          <td class="py-3 px-3.5 text-right hidden sm:table-cell ${gananciaAcumulada >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatPENConSigno(gananciaAcumulada)}</td>
-          ${autorizado ? '<td></td>' : ''}
+          ${autorizado ? `<td class="py-3 px-3.5 text-right ${gananciaAcumulada >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatPENConSigno(gananciaAcumulada)}</td><td></td>` : ''}
         </tr>
       `;
     }
@@ -1795,7 +1889,7 @@
       const tbody = document.getElementById('tabla-productos-body');
       const tfoot = document.getElementById('tabla-productos-foot');
       const filtro = (document.getElementById('buscar-inventario')?.value || '').trim().toLowerCase();
-      const colsTotales = autorizado ? 6 : 5;
+      const colsTotales = autorizado ? 6 : 3;
 
       const filtrados = filtro
         ? state.productos.filter(p => p.nombre.toLowerCase().includes(filtro))
@@ -1821,6 +1915,18 @@
         const disponibles = Math.max(0, cantTotal - vendidos);
         const gananciaUnit = Number(p.precioVenta) - Number(p.precioCompra);
 
+        const celdaCompra = autorizado
+          ? `<td onclick="activarEdicionPrecioEnLinea(this, 'producto', '${escapeHTML(p.id)}', 'precioCompra')" title="Clic para editar valor de compra" class="py-3 px-3.5 text-right text-slate-600 tabular-nums cursor-pointer hover:bg-amber-50 hover:text-amber-800 rounded-lg transition">${formatPEN(p.precioCompra)}</td>`
+          : '';
+
+        const celdaVenta = autorizado
+          ? `<td onclick="activarEdicionPrecioEnLinea(this, 'producto', '${escapeHTML(p.id)}', 'precioVenta')" title="Clic para editar valor de venta" class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums cursor-pointer hover:bg-emerald-50 hover:text-emerald-700 rounded-lg transition">${formatPEN(p.precioVenta)}</td>`
+          : `<td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(p.precioVenta)}</td>`;
+
+        const celdaGanancia = autorizado
+          ? `<td class="py-3 px-3.5 text-right tabular-nums ${gananciaUnit >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">${formatPENConSigno(gananciaUnit)}</td>`
+          : '';
+
         const celdaAcciones = autorizado ? `
           <td class="py-3 px-3.5 text-center">
             <div class="inline-flex items-center gap-1">
@@ -1845,26 +1951,32 @@
                 ${disponibles} / ${cantTotal}
               </span>
             </td>
-            <td class="py-3 px-3.5 text-right text-slate-600 tabular-nums">${formatPEN(p.precioCompra)}</td>
-            <td class="py-3 px-3.5 text-right font-bold text-slate-900 tabular-nums">${formatPEN(p.precioVenta)}</td>
-            <td class="py-3 px-3.5 text-right tabular-nums ${gananciaUnit >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">
-              ${formatPENConSigno(gananciaUnit)}
-            </td>
+            ${celdaCompra}
+            ${celdaVenta}
+            ${celdaGanancia}
             ${celdaAcciones}
           </tr>
         `;
       }).join('');
 
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-3 px-3.5 text-slate-700">TOTAL INVENTARIO</td>
-          <td class="py-3 px-3.5 text-center text-slate-800">${calc.invUnidades} unid.</td>
-          <td class="py-3 px-3.5 text-right text-slate-700">${formatPEN(calc.invCostoTotal)}</td>
-          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.invVentaTotal)}</td>
-          <td class="py-3 px-3.5 text-right text-emerald-700">${formatPENConSigno(calc.invVentaTotal - calc.invCostoTotal)}</td>
-          ${autorizado ? '<td></td>' : ''}
-        </tr>
-      `;
+      tfoot.innerHTML = autorizado
+        ? `
+          <tr>
+            <td class="py-3 px-3.5 text-slate-700">TOTAL INVENTARIO</td>
+            <td class="py-3 px-3.5 text-center text-slate-800">${calc.invUnidades} unid.</td>
+            <td class="py-3 px-3.5 text-right text-slate-700">${formatPEN(calc.invCostoTotal)}</td>
+            <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.invVentaTotal)}</td>
+            <td class="py-3 px-3.5 text-right text-emerald-700">${formatPENConSigno(calc.invVentaTotal - calc.invCostoTotal)}</td>
+            <td></td>
+          </tr>
+        `
+        : `
+          <tr>
+            <td class="py-3 px-3.5 text-slate-700">TOTAL INVENTARIO</td>
+            <td class="py-3 px-3.5 text-center text-slate-800">${calc.invUnidades} unid.</td>
+            <td class="py-3 px-3.5 text-right text-emerald-700">${formatPEN(calc.invVentaTotal)}</td>
+          </tr>
+        `;
     }
 
     // =========================================================================
@@ -1903,15 +2015,24 @@
 
     function exportarCSV() {
       const calc = calcularTodo();
-      const filas = [
-        ['TIPO', 'NOMBRE', 'CANTIDAD', 'VALOR_COMPRA_S/', 'VALOR_VENTA_S/', 'COBRADOR_O_ESTADO']
-      ];
+      const filas = esAdmin()
+        ? [['TIPO', 'NOMBRE', 'CANTIDAD', 'VALOR_COMPRA_S/', 'VALOR_VENTA_S/', 'COBRADOR_O_ESTADO']]
+        : [['TIPO', 'NOMBRE', 'CANTIDAD', 'VALOR_VENTA_S/', 'ESTADO']];
+
       state.productos.forEach(p => {
-        filas.push(['INVENTARIO', p.nombre, p.cantidad, p.precioCompra, p.precioVenta, 'Stock']);
+        if (esAdmin()) {
+          filas.push(['INVENTARIO', p.nombre, p.cantidad, p.precioCompra, p.precioVenta, 'Stock']);
+        } else {
+          filas.push(['INVENTARIO', p.nombre, p.cantidad, p.precioVenta, 'Disponible']);
+        }
       });
       state.ventas.forEach(v => {
         const cob = v.cobrador === 'socio1' ? state.socio1 : v.cobrador === 'socio2' ? state.socio2 : 'Caja Comun';
-        filas.push(['VENTA', v.nombre, 1, v.costoRef ?? calc.costoPromedio.toFixed(2), v.precio, cob]);
+        if (esAdmin()) {
+          filas.push(['VENTA', v.nombre, 1, v.costoRef ?? calc.costoPromedio.toFixed(2), v.precio, cob]);
+        } else {
+          filas.push(['VENTA', v.nombre, 1, v.precio, 'Vendido']);
+        }
       });
 
       const csvContent = filas.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
