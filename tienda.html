@@ -4,13 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChiquiFragances • Catálogo Oficial</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Iconos Lucide -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body {
@@ -32,7 +29,6 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- Barra superior de la tienda -->
   <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -66,7 +62,6 @@
     </div>
   </header>
 
-  <!-- Banner de bienvenida y buscador -->
   <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div class="max-w-xl space-y-2">
@@ -87,7 +82,6 @@
     </div>
   </section>
 
-  <!-- Grilla principal de productos -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs sm:text-sm font-semibold text-slate-600">
@@ -99,13 +93,9 @@
       </label>
     </div>
 
-    <!-- Contenedor de tarjetas -->
-    <div id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      <!-- Renderizado dinámicamente -->
-    </div>
+    <div id="grid-productos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
   </main>
 
-  <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div><strong>ChiquiFragances</strong> • Imágenes referenciales obtenidas automáticamente</div>
@@ -134,7 +124,6 @@
           <span id="total-carrito" class="text-lg font-extrabold text-emerald-700 tabular-nums">S/ 0.00</span>
         </div>
 
-        <!-- Formulario de Cliente con consulta DNI Perú -->
         <div class="pt-3 border-t border-slate-200 space-y-3">
           <div class="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
             <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
@@ -179,17 +168,12 @@
     </div>
   </div>
 
-  <!-- Contenedor de Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-  <!-- SDK de Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // 1. PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT (TERMINA EN /exec)
-    // =========================================================================
     const URL_PUENTE_GOOGLE = "https://script.google.com/macros/s/AKfycbyXpzUScgomO9bxtJ3yhTyMC2jPUNS3dYMK6FH3VmovbVbYucjSJGKcBLtTIjEuHRWdTQ/exec";
     const WHATSAPP_TIENDA = "51935859305";
 
@@ -205,7 +189,7 @@
 
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
     const LOCAL_BACKUP_KEY = 'control_lote_perfumes_5050_v2';
-    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v6';
+    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v7';
 
     let db = null;
     let productosInventario = [];
@@ -250,9 +234,6 @@
       }, 3000);
     }
 
-    // =========================================================================
-    // 2. BÚSQUEDA DE FOTOS REALES VÍA GOOGLE APPS SCRIPT
-    // =========================================================================
     function generarPlaceholderPerfume(nombre) {
       const limpio = encodeURIComponent(String(nombre || '').slice(0, 26));
       return `https://placehold.co/500x500/0f172a/34d399?text=${limpio}`;
@@ -276,7 +257,9 @@
 
       if (URL_PUENTE_GOOGLE && URL_PUENTE_GOOGLE.startsWith('https://')) {
         try {
-          const res = await fetch(`${URL_PUENTE_GOOGLE}?action=foto&q=${encodeURIComponent(consultaLimpia)}`);
+          const res = await fetch(`${URL_PUENTE_GOOGLE}?action=foto&q=${encodeURIComponent(consultaLimpia)}`, {
+            redirect: 'follow'
+          });
           if (res.ok) {
             const data = await res.json();
             if (data?.ok && data?.url) {
@@ -290,9 +273,6 @@
       return generarPlaceholderPerfume(nombrePerfume);
     }
 
-    // =========================================================================
-    // 3. CONEXIÓN EN VIVO A FIRESTORE + RESPALDO LOCAL
-    // =========================================================================
     function cargarRespaldoLocalSiExiste() {
       try {
         const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
@@ -425,9 +405,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. CARRITO DE PEDIDOS
-    // =========================================================================
     function agregarAlCarrito(prodId) {
       const prod = productosInventario.find(p => p.id === prodId);
       if (!prod) return;
@@ -532,9 +509,6 @@
       totalEl.textContent = formatPEN(total);
     }
 
-    // =========================================================================
-    // 5. CONSULTA DE DNI PERÚ VÍA GOOGLE APPS SCRIPT
-    // =========================================================================
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
       if (input.value.length === 8) {
@@ -562,29 +536,31 @@
         return;
       }
 
-      if (!URL_PUENTE_GOOGLE || !URL_PUENTE_GOOGLE.startsWith('https://')) {
-        estadoEl.className = 'mt-1 text-[11px] text-rose-600 font-semibold';
-        estadoEl.textContent = 'Falta configurar la URL de Google Apps Script en el código.';
-        return;
-      }
-
       btn.disabled = true;
       btn.textContent = 'Buscando...';
       estadoEl.className = 'mt-1 text-[11px] text-blue-600 font-medium';
       estadoEl.textContent = 'Consultando padrón DNI Perú...';
 
       let nombreEncontrado = '';
+      let detalleError = '';
 
       try {
-        const res = await fetch(`${URL_PUENTE_GOOGLE}?action=dni&numero=${dni}`);
-        if (res.ok) {
-          const data = await res.json();
+        const res = await fetch(`${URL_PUENTE_GOOGLE}?action=dni&numero=${dni}`, {
+          redirect: 'follow'
+        });
+        const texto = await res.text();
+        try {
+          const data = JSON.parse(texto);
           if (data?.ok && data?.nombre) {
             nombreEncontrado = data.nombre;
+          } else if (data?.motivo) {
+            detalleError = data.motivo;
           }
+        } catch (parseErr) {
+          detalleError = 'Google Apps Script devolvió HTML (revisa que el acceso sea "Cualquier usuario").';
         }
       } catch (e) {
-        console.error('Error puente DNI:', e);
+        detalleError = 'Error de red al conectar con el puente de Google.';
       }
 
       btn.disabled = false;
@@ -598,7 +574,9 @@
         mostrarToast('Datos del DNI encontrados');
       } else {
         estadoEl.className = 'mt-1 text-[11px] text-amber-700';
-        estadoEl.textContent = 'No se encontró el DNI o el servicio está ocupado. Escribe tu nombre completo abajo.';
+        estadoEl.textContent = detalleError
+          ? `Aviso: ${detalleError}`
+          : 'No se pudo consultar automáticamente ahora. Escribe tu nombre completo abajo.';
         nombreInput.focus();
       }
     }
