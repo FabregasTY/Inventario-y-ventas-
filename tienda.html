@@ -139,12 +139,12 @@
                 Buscar DNI
               </button>
             </div>
-            <p id="estado-dni" class="mt-1 text-[11px] text-slate-500">Ingresa tus 8 dígitos para autocompletar tu nombre completo.</p>
+            <p id="estado-dni" class="mt-1 text-[11px] text-slate-500">Escribe tus 8 dígitos y presiona <strong>Buscar DNI</strong> para validar.</p>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Completo *</label>
-            <input type="text" id="cliente-nombre" required placeholder="Se completará automáticamente o escríbelo aquí"
+            <input type="text" id="cliente-nombre" required placeholder="Se completará al validar o escríbelo aquí"
               class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
 
@@ -190,17 +190,21 @@
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
     const LOCAL_BACKUP_KEY = 'control_lote_perfumes_5050_v2';
     const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v7';
+    const CACHE_DNI_KEY = 'chiquifragances_dni_cache_v1';
 
     let db = null;
     let productosInventario = [];
     let ventasRegistradas = [];
     let carrito = [];
     let cacheImagenes = {};
+    let cacheDniLocal = {};
 
     try {
       cacheImagenes = JSON.parse(localStorage.getItem(CACHE_IMAGENES_KEY) || '{}');
+      cacheDniLocal = JSON.parse(localStorage.getItem(CACHE_DNI_KEY) || '{}');
     } catch (e) {
       cacheImagenes = {};
+      cacheDniLocal = {};
     }
 
     function formatPEN(monto) {
@@ -509,10 +513,15 @@
       totalEl.textContent = formatPEN(total);
     }
 
+    // Solo limpia caracteres no numéricos; espera clic en "Buscar DNI" para ahorrar cuota
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
-      if (input.value.length === 8) {
-        consultarDniPeru();
+      if (input.value.length === 8 && cacheDniLocal[input.value]) {
+        const limpio = cacheDniLocal[input.value];
+        document.getElementById('cliente-nombre').value = limpio;
+        const estadoEl = document.getElementById('estado-dni');
+        estadoEl.className = 'mt-1 text-[11px] text-emerald-700 font-semibold';
+        estadoEl.textContent = `✓ DNI verificado: ${limpio}`;
       }
     }
 
@@ -533,6 +542,15 @@
 
       if (!/^\d{8}$/.test(dni)) {
         mostrarToast('Ingresa un DNI válido de 8 dígitos', 'error');
+        return;
+      }
+
+      // 1. Revisar caché local en el dispositivo del cliente (0 consumo de cuota)
+      if (cacheDniLocal[dni]) {
+        nombreInput.value = cacheDniLocal[dni];
+        estadoEl.className = 'mt-1 text-[11px] text-emerald-700 font-semibold';
+        estadoEl.textContent = `✓ DNI verificado: ${cacheDniLocal[dni]}`;
+        mostrarToast('Datos del DNI cargados');
         return;
       }
 
@@ -557,10 +575,10 @@
             detalleError = data.motivo;
           }
         } catch (parseErr) {
-          detalleError = 'Google Apps Script devolvió HTML (revisa que el acceso sea "Cualquier usuario").';
+          detalleError = 'Error leyendo respuesta del puente de Google.';
         }
       } catch (e) {
-        detalleError = 'Error de red al conectar con el puente de Google.';
+        detalleError = 'Error de red al conectar con el servidor.';
       }
 
       btn.disabled = false;
@@ -569,6 +587,10 @@
       if (nombreEncontrado) {
         const limpio = formatearNombrePropio(nombreEncontrado);
         nombreInput.value = limpio;
+        cacheDniLocal[dni] = limpio;
+        try {
+          localStorage.setItem(CACHE_DNI_KEY, JSON.stringify(cacheDniLocal));
+        } catch (e) {}
         estadoEl.className = 'mt-1 text-[11px] text-emerald-700 font-semibold';
         estadoEl.textContent = `✓ DNI verificado: ${limpio}`;
         mostrarToast('Datos del DNI encontrados');
@@ -576,7 +598,7 @@
         estadoEl.className = 'mt-1 text-[11px] text-amber-700';
         estadoEl.textContent = detalleError
           ? `Aviso: ${detalleError}`
-          : 'No se pudo consultar automáticamente ahora. Escribe tu nombre completo abajo.';
+          : 'No se encontró el DNI. Escribe tu nombre completo abajo.';
         nombreInput.focus();
       }
     }
