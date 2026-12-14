@@ -189,7 +189,7 @@
 
     const CLOUD_DOC_PATH = 'lotes_compartidos/principal';
     const LOCAL_BACKUP_KEY = 'control_lote_perfumes_5050_v2';
-    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v7';
+    const CACHE_IMAGENES_KEY = 'chiquifragances_auto_img_v8';
     const CACHE_DNI_KEY = 'chiquifragances_dni_cache_v1';
 
     let db = null;
@@ -250,9 +250,19 @@
       } catch (e) {}
     }
 
-    async function buscarFotoInternet(nombrePerfume) {
+    function limpiarCacheImagen(nombrePerfume) {
+      const clave = String(nombrePerfume || '').trim().toLowerCase();
+      if (cacheImagenes[clave]) {
+        delete cacheImagenes[clave];
+        try {
+          localStorage.setItem(CACHE_IMAGENES_KEY, JSON.stringify(cacheImagenes));
+        } catch (e) {}
+      }
+    }
+
+    async function buscarFotosInternet(nombrePerfume) {
       const clave = nombrePerfume.trim().toLowerCase();
-      if (cacheImagenes[clave]) return cacheImagenes[clave];
+      if (cacheImagenes[clave]) return [cacheImagenes[clave]];
 
       const consultaLimpia = nombrePerfume
         .replace(/perfume|fragancia|eau de parfum|eau de toilette|edp|edt|extrait|100\s*ml|50\s*ml|200\s*ml|150\s*ml|ml|decant|muestra/gi, '')
@@ -266,15 +276,40 @@
           });
           if (res.ok) {
             const data = await res.json();
-            if (data?.ok && data?.url) {
-              guardarEnCache(clave, data.url);
-              return data.url;
+            if (data?.ok) {
+              if (Array.isArray(data.urls) && data.urls.length > 0) return data.urls;
+              if (data.url) return [data.url];
             }
           }
         } catch (e) {}
       }
 
-      return generarPlaceholderPerfume(nombrePerfume);
+      return [];
+    }
+
+    function cargarImagenConRespaldo(imgEl, nombrePerfume, candidatos, indice = 0) {
+      if (!imgEl) return;
+      const clave = nombrePerfume.trim().toLowerCase();
+      const fallbackUrl = generarPlaceholderPerfume(nombrePerfume);
+
+      if (!Array.isArray(candidatos) || indice >= candidatos.length) {
+        limpiarCacheImagen(nombrePerfume);
+        imgEl.onerror = null;
+        imgEl.src = fallbackUrl;
+        return;
+      }
+
+      const urlActual = candidatos[indice];
+      imgEl.onload = () => {
+        if (imgEl.naturalWidth > 20) {
+          guardarEnCache(clave, urlActual);
+        }
+      };
+      imgEl.onerror = () => {
+        limpiarCacheImagen(nombrePerfume);
+        cargarImagenConRespaldo(imgEl, nombrePerfume, candidatos, indice + 1);
+      };
+      imgEl.src = urlActual;
     }
 
     function cargarRespaldoLocalSiExiste() {
@@ -401,10 +436,10 @@
       if (window.lucide) lucide.createIcons();
 
       lista.forEach(async (p) => {
-        const urlFoto = await buscarFotoInternet(p.nombre);
+        const candidatos = await buscarFotosInternet(p.nombre);
         const imgEl = document.getElementById(`img-prod-${p.id}`);
-        if (imgEl && urlFoto && imgEl.src !== urlFoto) {
-          imgEl.src = urlFoto;
+        if (imgEl && candidatos.length > 0) {
+          cargarImagenConRespaldo(imgEl, p.nombre, candidatos, 0);
         }
       });
     }
@@ -513,7 +548,6 @@
       totalEl.textContent = formatPEN(total);
     }
 
-    // Solo limpia caracteres no numéricos; espera clic en "Buscar DNI" para ahorrar cuota
     function onInputDni(input) {
       input.value = input.value.replace(/\D/g, '').slice(0, 8);
       if (input.value.length === 8 && cacheDniLocal[input.value]) {
@@ -545,7 +579,6 @@
         return;
       }
 
-      // 1. Revisar caché local en el dispositivo del cliente (0 consumo de cuota)
       if (cacheDniLocal[dni]) {
         nombreInput.value = cacheDniLocal[dni];
         estadoEl.className = 'mt-1 text-[11px] text-emerald-700 font-semibold';
