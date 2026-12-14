@@ -48,6 +48,11 @@
       </div>
 
       <div class="flex items-center gap-2.5">
+        <a href="envios.html" title="Registrar envío o consultar guía" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+          <i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i>
+          <span>Envíos y Guías</span>
+        </a>
+
         <a href="index.html" title="Ir al Panel de Control 50/50" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-500"></i>
           <span class="hidden sm:inline">Panel</span>
@@ -68,7 +73,7 @@
         <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-400">Stock real sincronizado</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Encuentra tu próxima fragancia</h2>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Explora los perfumes disponibles en nuestro inventario, agrégalos a tu pedido y valida tu DNI para enviarnos tu orden directa por WhatsApp.
+          Explora los perfumes disponibles en nuestro inventario, agrégalos a tu pedido y genera tu código asociado a tu DNI para registrar tu envío o recojo.
         </p>
       </div>
 
@@ -98,12 +103,12 @@
 
   <footer class="bg-white border-t border-slate-200 py-5 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div><strong>ChiquiFragances</strong> • Imágenes referenciales obtenidas automáticamente</div>
+      <div><strong>ChiquiFragances</strong> • Despachos desde Camaná, Arequipa</div>
       <div>Precios en Soles Peruanos (S/)</div>
     </div>
   </footer>
 
-  <!-- Modal de Pedido + Consulta DNI Perú -->
+  <!-- Modal de Pedido + Generación de Código vinculado a DNI -->
   <div id="modal-carrito" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
@@ -127,11 +132,11 @@
         <div class="pt-3 border-t border-slate-200 space-y-3">
           <div class="font-bold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
             <i data-lucide="id-card" class="w-4 h-4 text-emerald-600"></i>
-            <span>Datos del Cliente (Consulta DNI Perú)</span>
+            <span>Vincula tu Pedido con tu DNI</span>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Número de DNI (8 dígitos)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Número de DNI (8 dígitos) *</label>
             <div class="flex gap-2">
               <input type="text" id="cliente-dni" maxlength="8" inputmode="numeric" oninput="onInputDni(this)" placeholder="Ej. 71234567"
                 class="flex-1 px-3 py-2.5 text-sm font-bold tracking-wider tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
@@ -139,19 +144,13 @@
                 Buscar DNI
               </button>
             </div>
-            <p id="estado-dni" class="mt-1 text-[11px] text-slate-500">Escribe tus 8 dígitos y presiona <strong>Buscar DNI</strong> para validar.</p>
+            <p id="estado-dni" class="mt-1 text-[11px] text-slate-500">Se asociará tu código de pedido a este DNI para consultar tu guía.</p>
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre Completo *</label>
             <input type="text" id="cliente-nombre" required placeholder="Se completará al validar o escríbelo aquí"
               class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección o referencia de entrega (opcional)</label>
-            <input type="text" id="cliente-direccion" placeholder="Ej. Entrega en centro / distrito..."
-              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
         </div>
       </div>
@@ -160,9 +159,9 @@
         <button type="button" onclick="cerrarModalCarrito()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">
           Seguir viendo
         </button>
-        <button type="button" onclick="enviarPedidoWhatsApp()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
-          <i data-lucide="send" class="w-4 h-4"></i>
-          <span>Enviar Pedido por WhatsApp</span>
+        <button type="button" id="btn-generar-pedido" onclick="generarPedidoYContinuar(this)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+          <span>Continuar a Envío / Recojo</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -175,7 +174,6 @@
 
   <script>
     const URL_PUENTE_GOOGLE = "https://script.google.com/macros/s/AKfycbyXpzUScgomO9bxtJ3yhTyMC2jPUNS3dYMK6FH3VmovbVbYucjSJGKcBLtTIjEuHRWdTQ/exec";
-    const WHATSAPP_TIENDA = "51935859305";
 
     const FIREBASE_CONFIG_FIJA = {
       apiKey: "AIzaSyDx2t3cuzWWaLRwHQchXirfW3x09zKI7eM",
@@ -636,7 +634,7 @@
       }
     }
 
-    function enviarPedidoWhatsApp() {
+    async function generarPedidoYContinuar(btn) {
       if (carrito.length === 0) {
         mostrarToast('Agrega al menos un perfume a tu pedido', 'error');
         return;
@@ -644,7 +642,12 @@
 
       const dni = document.getElementById('cliente-dni').value.trim();
       const nombre = document.getElementById('cliente-nombre').value.trim();
-      const direccion = document.getElementById('cliente-direccion').value.trim();
+
+      if (!/^\d{8}$/.test(dni)) {
+        mostrarToast('Ingresa tu DNI de 8 dígitos para generar el código de pedido', 'error');
+        document.getElementById('cliente-dni').focus();
+        return;
+      }
 
       if (!nombre) {
         mostrarToast('Por favor ingresa tu nombre completo', 'error');
@@ -652,26 +655,49 @@
         return;
       }
 
-      let total = 0;
-      const lineasProductos = carrito.map(item => {
-        const sub = item.precio * item.cantidad;
-        total += sub;
-        return `• ${item.cantidad}x ${item.nombre} — ${formatPEN(sub)}`;
-      });
+      btn.disabled = true;
+      btn.innerHTML = '<span>Generando código CF...</span>';
 
-      const mensaje = [
-        `Hola *ChiquiFragances*, quiero realizar el siguiente pedido:`,
-        ``,
-        ...lineasProductos,
-        ``,
-        `*Total:* ${formatPEN(total)}`,
-        `*Cliente:* ${nombre}`,
-        dni ? `*DNI:* ${dni}` : null,
-        direccion ? `*Entrega:* ${direccion}` : null
-      ].filter(Boolean).join('\n');
+      try {
+        if (!db) {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG_FIJA);
+          db = firebase.firestore();
+        }
 
-      const urlWa = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(mensaje)}`;
-      window.open(urlWa, '_blank');
+        const codigoPedido = 'CF-' + Math.floor(1000 + Math.random() * 9000);
+        const total = carrito.reduce((acc, item) => acc + (Number(item.precio) || 0) * (Number(item.cantidad) || 1), 0);
+        const resumenProductos = carrito.map(i => `${i.cantidad}x ${i.nombre}`).join(', ');
+
+        await db.collection('envios_pedidos').doc(codigoPedido).set({
+          codigo: codigoPedido,
+          fechaCreacion: new Date().toISOString(),
+          dniComprador: dni,
+          dniConsulta: dni,
+          nombre: nombre,
+          items: carrito.map(i => ({
+            id: i.id || '',
+            nombre: i.nombre,
+            cantidad: Number(i.cantidad) || 1,
+            precio: Number(i.precio) || 0
+          })),
+          productos: resumenProductos,
+          monto: total,
+          estado: 'Pendiente de registro de envío',
+          modalidad: '',
+          detalleEntrega: '',
+          comprobanteUrl: '',
+          numeroGuia: '',
+          claveAgencia: '',
+          fotoGuiaUrl: ''
+        });
+
+        window.location.href = `envios.html?pedido=${encodeURIComponent(codigoPedido)}&dni=${encodeURIComponent(dni)}`;
+      } catch (err) {
+        mostrarToast('Error al generar código: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Continuar a Envío / Recojo</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        if (window.lucide) lucide.createIcons();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
