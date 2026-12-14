@@ -1003,7 +1003,7 @@
           : 'lg:col-span-12 space-y-6';
       }
 
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function abrirModalAcceso() {
@@ -1409,7 +1409,7 @@
         `;
       }).join('');
 
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function abrirModalGuia(codigo) {
@@ -1547,12 +1547,9 @@
     }
 
     function escapeHTML(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+      const div = document.createElement('div');
+      div.textContent = String(str == null ? '' : str);
+      return div.innerHTML;
     }
 
     function mostrarToast(mensaje, tipo = 'success') {
@@ -1608,7 +1605,7 @@
       }
 
       if (tab === 'envios') renderizarListaEnvios();
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
@@ -1789,7 +1786,7 @@
       document.getElementById('titulo-form-producto').textContent = 'Editar Perfume del Inventario';
       document.getElementById('btn-cancelar-edicion-prod').classList.remove('hidden');
       document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function cancelarEdicionProducto() {
@@ -1799,7 +1796,7 @@
       document.getElementById('titulo-form-producto').textContent = 'Agregar Perfume al Inventario';
       document.getElementById('btn-cancelar-edicion-prod').classList.add('hidden');
       document.getElementById('btn-submit-producto').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Agregar al Inventario</span>';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function eliminarProducto(id) {
@@ -1912,7 +1909,7 @@
       document.getElementById('titulo-form-venta').textContent = 'Editando venta registrada';
       document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
       document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Guardar Cambios</span>';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function cancelarEdicionVenta() {
@@ -1924,7 +1921,7 @@
       document.getElementById('titulo-form-venta').textContent = 'Registrar nueva venta';
       document.getElementById('btn-cancelar-edicion').classList.add('hidden');
       document.getElementById('btn-submit-venta').innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i><span>Agregar Venta</span>';
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function eliminarVenta(id) {
@@ -2071,7 +2068,7 @@
       renderizarSelectorProductos();
       renderizarTablaVentas(calc, autorizado);
       renderizarTablaInventario(calc, autorizado);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderizarSelectorProductos() {
