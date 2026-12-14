@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envíos y Delivery • ChiquiFragances</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="tienda.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shadow-xs">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-none tracking-tight">CHIQUIFRAGANCES</div>
+          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Envíos y delivery • Despachos desde Camaná</div>
+        </div>
+      </a>
+
+      <a href="tienda.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>Volver al catálogo</span>
+      </a>
+    </div>
+
+    <!-- Selector de 2 Pestañas -->
+    <div class="max-w-3xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80">
+        <button type="button" id="tab-btn-registrar" onclick="cambiarPestana('registrar')"
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-xs cursor-pointer flex items-center justify-center gap-2">
+          <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i>
+          <span>Registrar mi envío</span>
+        </button>
+        <button type="button" id="tab-btn-consultar" onclick="cambiarPestana('consultar')"
+          class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2">
+          <i data-lucide="search-check" class="w-4 h-4 text-slate-500"></i>
+          <span>Consultar mi guía</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: REGISTRAR MI ENVÍO                                         -->
+    <!-- ===================================================================== -->
+    <section id="vista-registrar" class="space-y-6">
+
+      <!-- Pantalla de Éxito -->
+      <div id="bloque-exito" class="hidden bg-white rounded-3xl border border-emerald-200 shadow-sm p-6 sm:p-8 text-center space-y-5">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
+            Falta 1 paso para completar tu pedido
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 pt-1">Tus datos se registraron</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tu número de pedido asociado a tu DNI es:</p>
+          <div id="exito-codigo" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider tabular-nums py-1">CF-0000</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2">
+          <p class="text-xs text-slate-600 font-medium">Envíanos este mensaje por WhatsApp para ubicar tu chat y preparar tu envío:</p>
+          <pre id="exito-mensaje-preview" class="text-xs text-slate-800 whitespace-pre-wrap font-sans bg-white p-3 rounded-xl border border-slate-200"></pre>
+        </div>
+
+        <a id="btn-exito-whatsapp" href="#" target="_blank"
+          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Enviar mensaje por WhatsApp</span>
+        </a>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          ¿Ya nos enviaste el mensaje? Listo. Validaremos tu pago y prepararemos tu envío. Cuando lo despachemos, verás tu guía en <strong>Consultar mi guía</strong> con tu DNI o código de pedido.
+        </p>
+
+        <button type="button" onclick="cambiarPestana('consultar')" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
+          Ir a Consultar mi guía →
+        </button>
+      </div>
+
+      <!-- Formulario Principal -->
+      <form id="form-envio" onsubmit="registrarEnvioCompleto(event)" class="space-y-6">
+
+        <!-- Bloque Identificación de Pedido (Vinculado desde Tienda o Buscable) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Pedido vinculado</div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Código de pedido y resumen</h2>
+            </div>
+            <a href="tienda.html" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">Modificar en tienda</a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Código de pedido *</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="inp-codigo-pedido" required placeholder="CF-0000"
+                  class="w-full px-3 py-2.5 text-sm font-black uppercase tracking-wider text-emerald-800 bg-emerald-50/60 rounded-xl border border-emerald-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+                <button type="button" onclick="cargarPedidoPorCodigoODni()" title="Buscar pedido"
+                  class="px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
+                  Cargar
+                </button>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Perfumes incluidos en tu orden *</label>
+              <input type="text" id="inp-productos" required readonly placeholder="Selecciona tus perfumes en el catálogo..."
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 rounded-xl border border-slate-200 outline-none" />
+            </div>
+          </div>
+
+          <div id="tarjeta-detalle-items" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5"></div>
+        </div>
+
+        <!-- Selector de Modalidad (3 opciones) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="text-sm font-bold text-slate-900">¿Cómo quieres recibir tu pedido? *</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" id="card-mod-agencia" onclick="seleccionarModalidad('agencia')"
+              class="p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 text-left transition cursor-pointer space-y-1">
+              <div class="flex items-center justify-between">
+                <i data-lucide="truck" class="w-5 h-5 text-emerald-600"></i>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600" id="dot-mod-agencia"></span>
+              </div>
+              <div class="font-bold text-slate-900 text-xs sm:text-sm pt-1">Envío por agencia</div>
+              <p class="text-[11px] text-slate-500 leading-snug">Shalom, Olva, Marvisur… a provincia o Lima. Recoges en agencia.</p>
+            </button>
+
+            <button type="button" id="card-mod-delivery" onclick="seleccionarModalidad('delivery')"
+              class="p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer space-y-1">
+              <div class="flex items-center justify-between">
+                <i data-lucide="bike" class="w-5 h-5 text-slate-500"></i>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-200" id="dot-mod-delivery"></span>
+              </div>
+              <div class="font-bold text-slate-900 text-xs sm:text-sm pt-1">Delivery en Camaná</div>
+              <p class="text-[11px] text-slate-500 leading-snug">Te lo llevamos a tu dirección en motorizado o movilidad.</p>
+            </button>
+
+            <button type="button" id="card-mod-tienda" onclick="seleccionarModalidad('tienda')"
+              class="p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer space-y-1">
+              <div class="flex items-center justify-between">
+                <i data-lucide="store" class="w-5 h-5 text-slate-500"></i>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-200" id="dot-mod-tienda"></span>
+              </div>
+              <div class="font-bold text-slate-900 text-xs sm:text-sm pt-1">Recojo en tienda</div>
+              <p class="text-[11px] text-slate-500 leading-snug">Recoges tu pedido en Camaná (10:00 a.m. a 7:00 p.m.).</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 1: TUS DATOS -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tus datos (asociados al pedido)</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">DNI (8 dígitos) *</label>
+              <input type="text" id="reg-dni" maxlength="8" inputmode="numeric" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" placeholder="8 dígitos"
+                class="w-full px-3.5 py-2.5 text-sm font-bold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <p class="mt-1 text-[11px] text-slate-400">Con este DNI podrás consultar tu guía.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Celular con el que nos escribiste *</label>
+              <input type="tel" id="reg-celular" maxlength="9" inputmode="numeric" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" placeholder="9 dígitos (ej. 987654321)"
+                class="w-full px-3.5 py-2.5 text-sm font-bold tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <p class="mt-1 text-[11px] text-slate-400">El celular tiene 9 dígitos.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
+            <input type="text" id="reg-nombre" required placeholder="Nombre completo del cliente"
+              class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- PASO 2A: QUIÉN RECOGE EN AGENCIA -->
+        <div id="bloque-agencia-recoge" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">¿Quién recoge en la agencia?</h3>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="chk-yo-mismo" checked onchange="toggleQuienRecoge()" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>Yo mismo recojo mi pedido</span>
+          </label>
+
+          <div id="campos-tercero" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-100">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de quien recoge *</label>
+              <input type="text" id="rec-nombre" placeholder="Escribe el nombre de quien recoge"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">DNI de quien recoge *</label>
+              <input type="text" id="rec-dni" maxlength="8" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" placeholder="8 dígitos"
+                class="w-full px-3.5 py-2.5 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Celular de quien recoge *</label>
+              <input type="tel" id="rec-celular" maxlength="9" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)" placeholder="9 dígitos"
+                class="w-full px-3.5 py-2.5 text-sm tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3A: AGENCIA Y DESTINO -->
+        <div id="bloque-agencia-destino" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Agencia y destino</h3>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Elige una agencia *</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="elegirAgencia('Shalom')" id="ag-Shalom" class="btn-agencia py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold cursor-pointer">Shalom</button>
+              <button type="button" onclick="elegirAgencia('Olva Courier')" id="ag-Olva Courier" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Olva Courier</button>
+              <button type="button" onclick="elegirAgencia('Marvisur')" id="ag-Marvisur" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Marvisur</button>
+              <button type="button" onclick="elegirAgencia('Otra agencia')" id="ag-Otra agencia" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Otra agencia</button>
+            </div>
+          </div>
+
+          <div id="box-otra-agencia" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué agencia? *</label>
+            <input type="text" id="inp-otra-agencia" placeholder="Escribe el nombre de la agencia"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p class="mt-1 text-[11px] text-amber-700">Enviar por otra agencia puede tener un costo extra. Te lo confirmaremos por WhatsApp.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Departamento *</label>
+              <select id="sel-departamento" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">Elige departamento</option>
+                <option value="Arequipa">Arequipa</option>
+                <option value="Lima">Lima</option>
+                <option value="Callao">Callao</option>
+                <option value="Amazonas">Amazonas</option>
+                <option value="Áncash">Áncash</option>
+                <option value="Apurímac">Apurímac</option>
+                <option value="Ayacucho">Ayacucho</option>
+                <option value="Cajamarca">Cajamarca</option>
+                <option value="Cusco">Cusco</option>
+                <option value="Huancavelica">Huancavelica</option>
+                <option value="Huánuco">Huánuco</option>
+                <option value="Ica">Ica</option>
+                <option value="Junín">Junín</option>
+                <option value="La Libertad">La Libertad</option>
+                <option value="Lambayeque">Lambayeque</option>
+                <option value="Loreto">Loreto</option>
+                <option value="Madre de Dios">Madre de Dios</option>
+                <option value="Moquegua">Moquegua</option>
+                <option value="Pasco">Pasco</option>
+                <option value="Piura">Piura</option>
+                <option value="Puno">Puno</option>
+                <option value="San Martín">San Martín</option>
+                <option value="Tacna">Tacna</option>
+                <option value="Tumbes">Tumbes</option>
+                <option value="Ucayali">Ucayali</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Provincia *</label>
+              <input type="text" id="inp-provincia" placeholder="Ej. Arequipa, Lima..."
+                class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito *</label>
+              <input type="text" id="inp-distrito-ag" placeholder="Ej. Miraflores, Cerro Colorado..."
+                class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre o dirección de la sede de la agencia *</label>
+            <input type="text" id="inp-sede-agencia" placeholder="Ej. Agencia Shalom Av. Parra / Terminal..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- PASO 2B: DELIVERY EN CAMANÁ -->
+        <div id="bloque-delivery" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Dirección de entrega en Camaná</h3>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito de Camaná *</label>
+            <select id="sel-distrito-camana" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="Camaná (Cercado)">Camaná (Cercado)</option>
+              <option value="Samuel Pastor (La Pampa)">Samuel Pastor (La Pampa)</option>
+              <option value="José María Quimper (El Cardo)">José María Quimper (El Cardo)</option>
+              <option value="Mariscal Cáceres (San José)">Mariscal Cáceres (San José)</option>
+              <option value="Nicolás de Piérola (San Gregorio)">Nicolás de Piérola (San Gregorio)</option>
+              <option value="Ocoña">Ocoña</option>
+              <option value="Quilca">Quilca</option>
+              <option value="Mariano Nicolás Valcárcel (Urasqui)">Mariano Nicolás Valcárcel (Urasqui)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección completa y referencia *</label>
+            <input type="text" id="inp-direccion-delivery" placeholder="Ej. Av. Lima 340, frente a..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Link de tu ubicación en Google Maps (opcional)</label>
+            <input type="url" id="inp-maps-link" placeholder="https://maps.app.goo.gl/..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- PASO 2C: RECOJO EN TIENDA CAMANÁ -->
+        <div id="bloque-tienda" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">¿Qué día recogerás tu pedido en Camaná?</h3>
+          </div>
+          <p class="text-xs text-slate-500">Horario de atención: <strong>Lunes a Sábado de 10:00 a.m. a 7:00 p.m.</strong></p>
+
+          <div id="grid-dias-recojo" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          <input type="hidden" id="inp-dia-recojo" />
+        </div>
+
+        <!-- PASO FINAL: COMPROBANTE DE PAGO -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span id="num-paso-pago" class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">4</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Comprobante de pago</h3>
+            </div>
+            <span id="badge-monto-pagar" class="text-sm font-extrabold text-emerald-700 tabular-nums"></span>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-5 text-center transition bg-slate-50/60">
+            <input type="file" id="inp-comprobante" accept="image/*,application/pdf" required onchange="previsualizarComprobante(this)" class="hidden" />
+            <label for="inp-comprobante" class="cursor-pointer flex flex-col items-center gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800">Toca aquí para subir tu captura de Yape, Plin o transferencia</div>
+              <div class="text-[11px] text-slate-500">Foto (JPG, PNG) o PDF • Máx. 5 MB</div>
+            </label>
+            <div id="preview-archivo" class="hidden mt-3 p-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-emerald-800"></div>
+          </div>
+
+          <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer select-none pt-1">
+            <input type="checkbox" id="chk-terminos" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span>
+              Acepto los términos de envío: el pedido se paga por adelantado, el costo del envío por agencia lo asume el cliente y <strong>ChiquiFragances</strong> garantiza el embalaje seguro del producto.
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" id="btn-submit-envio"
+          class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-extrabold shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+          <span>Registrar envío y continuar a WhatsApp</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: CONSULTAR MI GUÍA                                          -->
+    <!-- ===================================================================== -->
+    <section id="vista-consultar" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Consulta el estado de tu envío</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Ingresa tu <strong>DNI (8 dígitos)</strong> o tu <strong>Código de Pedido (ej. CF-1234)</strong>.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="consulta-dni-guia"
+            placeholder="DNI de 8 dígitos o código CF-XXXX"
+            class="flex-1 px-4 py-3 text-base font-bold uppercase tracking-wider tabular-nums rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <button type="button" id="btn-ver-guia" onclick="consultarGuias()"
+            class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer flex items-center justify-center gap-2">
+            <i data-lucide="search" class="w-4 h-4 text-emerald-400"></i>
+            <span>Ver mi guía</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="resultados-guias" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-10 text-center text-xs text-slate-500">
+    <strong>ChiquiFragances</strong> • Perfumes originales • Camaná, Arequipa
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const URL_PUENTE_GOOGLE = "https://script.google.com/macros/s/AKfycbyXpzUScgomO9bxtJ3yhTyMC2jPUNS3dYMK6FH3VmovbVbYucjSJGKcBLtTIjEuHRWdTQ/exec";
+    const WHATSAPP_TIENDA = "51935859305";
+
+    const FIREBASE_CONFIG_FIJA = {
+      apiKey: "AIzaSyDx2t3cuzWWaLRwHQchXirfW3x09zKI7eM",
+      authDomain: "chiquifragances.firebaseapp.com",
+      projectId: "chiquifragances",
+      storageBucket: "chiquifragances.firebasestorage.app",
+      messagingSenderId: "349920364558",
+      appId: "1:349920364558:web:16171058e1b3b00428545f",
+      measurementId: "G-FY4H5022CS"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG_FIJA);
+    const db = firebase.firestore();
+
+    let modalidadActual = "agencia";
+    let agenciaSeleccionada = "Shalom";
+    let archivoComprobante = null;
+    let pedidoCargado = null;
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str == null ? '' : str);
+      return div.innerHTML;
+    }
+
+    function cambiarPestana(tab) {
+      const btnReg = document.getElementById('tab-btn-registrar');
+      const btnCon = document.getElementById('tab-btn-consultar');
+      const vistaReg = document.getElementById('vista-registrar');
+      const vistaCon = document.getElementById('vista-consultar');
+
+      if (tab === 'registrar') {
+        btnReg.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-xs cursor-pointer flex items-center justify-center gap-2";
+        btnCon.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2";
+        vistaReg.classList.remove('hidden');
+        vistaCon.classList.add('hidden');
+      } else {
+        btnCon.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-xs cursor-pointer flex items-center justify-center gap-2";
+        btnReg.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2";
+        vistaCon.classList.remove('hidden');
+        vistaReg.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Cargar orden desde Firebase usando el Código de Pedido (CF-XXXX) que viajó desde tienda.html
+    async function cargarOrdenDesdeFirebase(codigo, dniUrl) {
+      if (!codigo) return;
+      const codNorm = codigo.toUpperCase().trim();
+      document.getElementById('inp-codigo-pedido').value = codNorm;
+      if (dniUrl) document.getElementById('reg-dni').value = dniUrl;
+
+      try {
+        const doc = await db.collection('envios_pedidos').doc(codNorm).get();
+        if (!doc.exists) {
+          alert(`No se encontró el código de pedido ${codNorm}. Verifica el número o vuelve al catálogo.`);
+          return;
+        }
+        const data = doc.data();
+        pedidoCargado = data;
+
+        document.getElementById('inp-productos').value = data.productos || '';
+        document.getElementById('reg-dni').value = data.dniComprador || dniUrl || '';
+        document.getElementById('reg-nombre').value = data.nombre || '';
+        if (data.celular) document.getElementById('reg-celular').value = data.celular;
+
+        if (Number(data.monto) > 0) {
+          document.getElementById('badge-monto-pagar').textContent = `Total: S/ ${Number(data.monto).toFixed(2)}`;
+        }
+
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          const boxItems = document.getElementById('tarjeta-detalle-items');
+          boxItems.classList.remove('hidden');
+          boxItems.innerHTML = data.items.map(it => `
+            <div class="flex justify-between text-xs text-slate-700">
+              <span><strong>${it.cantidad}x</strong> ${escapeHTML(it.nombre)}</span>
+              <span class="font-bold tabular-nums">S/ ${(it.cantidad * it.precio).toFixed(2)}</span>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        console.error("Error cargando pedido:", err);
+      }
+    }
+
+    function cargarPedidoPorCodigoODni() {
+      const cod = document.getElementById('inp-codigo-pedido').value.trim();
+      if (cod) cargarOrdenDesdeFirebase(cod, '');
+    }
+
+    function seleccionarModalidad(mod) {
+      modalidadActual = mod;
+      ['agencia', 'delivery', 'tienda'].forEach(m => {
+        const card = document.getElementById(`card-mod-${m}`);
+        const dot = document.getElementById(`dot-mod-${m}`);
+        if (m === mod) {
+          card.className = "p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/50 text-left transition cursor-pointer space-y-1";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600";
+        } else {
+          card.className = "p-3.5 rounded-2xl border border-slate-200 hover:border-slate-300 bg-white text-left transition cursor-pointer space-y-1";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-slate-200";
+        }
+      });
+
+      document.getElementById('bloque-agencia-recoge').classList.toggle('hidden', mod !== 'agencia');
+      document.getElementById('bloque-agencia-destino').classList.toggle('hidden', mod !== 'agencia');
+      document.getElementById('bloque-delivery').classList.toggle('hidden', mod !== 'delivery');
+      document.getElementById('bloque-tienda').classList.toggle('hidden', mod !== 'tienda');
+      document.getElementById('num-paso-pago').textContent = mod === 'agencia' ? '4' : '3';
+    }
+
+    function toggleQuienRecoge() {
+      const yoMismo = document.getElementById('chk-yo-mismo').checked;
+      document.getElementById('campos-tercero').classList.toggle('hidden', yoMismo);
+    }
+
+    function elegirAgencia(nombre) {
+      agenciaSeleccionada = nombre;
+      document.querySelectorAll('.btn-agencia').forEach(btn => {
+        if (btn.id === `ag-${nombre}`) {
+          btn.className = "btn-agencia py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold cursor-pointer";
+        } else {
+          btn.className = "btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer";
+        }
+      });
+      document.getElementById('box-otra-agencia').classList.toggle('hidden', nombre !== 'Otra agencia');
+    }
+
+    function generarDiasRecojo() {
+      const grid = document.getElementById('grid-dias-recojo');
+      const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      const botones = [];
+      let fecha = new Date();
+      let encontrados = 0;
+
+      while (encontrados < 12) {
+        if (fecha.getDay() !== 0) {
+          const etiqueta = encontrados === 0 ? 'Hoy' : diasSemana[fecha.getDay()];
+          const valor = `${diasSemana[fecha.getDay()]} ${fecha.getDate()} ${meses[fecha.getMonth()]}`;
+          botones.push({ etiqueta, num: fecha.getDate(), valor });
+          encontrados++;
+        }
+        fecha.setDate(fecha.getDate() + 1);
+      }
+
+      grid.innerHTML = botones.map((b, idx) => `
+        <button type="button" onclick="seleccionarDiaRecojo('${b.valor}', this)"
+          class="btn-dia-recojo p-2.5 rounded-xl border ${idx === 0 ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-700'} text-center cursor-pointer">
+          <div class="text-[11px] font-semibold">${b.etiqueta}</div>
+          <div class="text-sm font-extrabold tabular-nums">${b.num}</div>
+        </button>
+      `).join('');
+
+      if (botones[0]) document.getElementById('inp-dia-recojo').value = botones[0].valor;
+    }
+
+    function seleccionarDiaRecojo(valor, el) {
+      document.getElementById('inp-dia-recojo').value = valor;
+      document.querySelectorAll('.btn-dia-recojo').forEach(b => {
+        b.className = "btn-dia-recojo p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-center cursor-pointer";
+      });
+      el.className = "btn-dia-recojo p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-center cursor-pointer";
+    }
+
+    function previsualizarComprobante(input) {
+      const file = input.files && input.files[0];
+      const prev = document.getElementById('preview-archivo');
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        alert("El archivo supera los 5 MB. Sube una imagen más ligera.");
+        input.value = "";
+        return;
+      }
+      archivoComprobante = file;
+      prev.classList.remove('hidden');
+      prev.textContent = `✓ Comprobante adjunto: ${file.name}`;
+    }
+
+    function leerArchivoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function registrarEnvioCompleto(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-envio');
+      const codigoPedido = document.getElementById('inp-codigo-pedido').value.toUpperCase().trim();
+      const dni = document.getElementById('reg-dni').value.trim();
+      const celular = document.getElementById('reg-celular').value.trim();
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const productos = document.getElementById('inp-productos').value.trim();
+
+      if (!codigoPedido || dni.length !== 8 || celular.length !== 9 || !nombre || !productos || !archivoComprobante) {
+        alert("Verifica que tu código de pedido, DNI (8 dígitos), celular (9 dígitos) y comprobante estén completos.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Subiendo comprobante y guardando envío...</span>`;
+
+      try {
+        // 1. Subir comprobante a Google Drive
+        const base64 = await leerArchivoBase64(archivoComprobante);
+        const respDrive = await fetch(URL_PUENTE_GOOGLE, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "subir_comprobante",
+            base64: base64,
+            mimeType: archivoComprobante.type,
+            fileName: `${codigoPedido}_${dni}_${archivoComprobante.name}`
+          })
+        });
+        const dataDrive = await respDrive.json();
+        const urlComprobante = dataDrive?.ok ? dataDrive.url : "";
+
+        // 2. Armar detalle de entrega
+        const yoMismo = document.getElementById('chk-yo-mismo').checked;
+        const dniRecoge = (modalidadActual === 'agencia' && !yoMismo)
+          ? document.getElementById('rec-dni').value.trim()
+          : dni;
+
+        let detalleEntrega = "";
+        if (modalidadActual === 'agencia') {
+          const agFinal = agenciaSeleccionada === 'Otra agencia'
+            ? (document.getElementById('inp-otra-agencia').value.trim() || 'Otra agencia')
+            : agenciaSeleccionada;
+          const dep = document.getElementById('sel-departamento').value;
+          const prov = document.getElementById('inp-provincia').value.trim();
+          const dist = document.getElementById('inp-distrito-ag').value.trim();
+          const sede = document.getElementById('inp-sede-agencia').value.trim();
+          const quien = yoMismo ? `${nombre} (DNI ${dni})` : `${document.getElementById('rec-nombre').value.trim()} (DNI ${dniRecoge}, Cel ${document.getElementById('rec-celular').value.trim()})`;
+          detalleEntrega = `Agencia: ${agFinal} | Destino: ${dep} - ${prov} - ${dist} | Sede: ${sede} | Recoge: ${quien}`;
+        } else if (modalidadActual === 'delivery') {
+          const distCam = document.getElementById('sel-distrito-camana').value;
+          const dir = document.getElementById('inp-direccion-delivery').value.trim();
+          const maps = document.getElementById('inp-maps-link').value.trim();
+          detalleEntrega = `Delivery Camaná (${distCam}): ${dir}${maps ? ' | Maps: ' + maps : ''}`;
+        } else {
+          const dia = document.getElementById('inp-dia-recojo').value;
+          detalleEntrega = `Recojo en tienda Camaná (10am-7pm) • Día: ${dia}`;
+        }
+
+        // 3. Actualizar el documento existente en Firestore asociado al Código de Pedido y DNI
+        await db.collection('envios_pedidos').doc(codigoPedido).set({
+          codigo: codigoPedido,
+          fechaRegistroEnvio: new Date().toISOString(),
+          dniComprador: dni,
+          dniConsulta: dniRecoge || dni,
+          nombre: nombre,
+          celular: celular,
+          productos: productos,
+          monto: pedidoCargado ? (Number(pedidoCargado.monto) || 0) : 0,
+          modalidad: modalidadActual,
+          detalleEntrega: detalleEntrega,
+          comprobanteUrl: urlComprobante,
+          estado: "Pago en validación"
+        }, { merge: true });
+
+        // 4. Preparar mensaje WhatsApp y mostrar pantalla final
+        const montoTxt = pedidoCargado && Number(pedidoCargado.monto) > 0 ? `*Total:* S/ ${Number(pedidoCargado.monto).toFixed(2)}` : null;
+        const msgWa = [
+          `Hola *ChiquiFragances*, completé el registro de mi envío:`,
+          `*Código de Pedido:* ${codigoPedido}`,
+          `*Cliente:* ${nombre} (DNI ${dni})`,
+          `*Productos:* ${productos}`,
+          montoTxt,
+          `*Entrega:* ${detalleEntrega}`,
+          urlComprobante ? `*Comprobante:* ${urlComprobante}` : null
+        ].filter(Boolean).join('\n');
+
+        document.getElementById('exito-codigo').textContent = codigoPedido;
+        document.getElementById('exito-mensaje-preview').textContent = msgWa;
+        document.getElementById('btn-exito-whatsapp').href = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(msgWa)}`;
+
+        document.getElementById('form-envio').classList.add('hidden');
+        document.getElementById('bloque-exito').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        alert("Ocurrió un error al registrar: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Registrar envío y continuar a WhatsApp</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // Consultar guías por DNI (8 dígitos) o por Código de Pedido (CF-XXXX)
+    async function consultarGuias() {
+      const q = document.getElementById('consulta-dni-guia').value.toUpperCase().trim();
+      const cont = document.getElementById('resultados-guias');
+      if (!q) {
+        alert("Ingresa tu DNI de 8 dígitos o tu Código de Pedido (ej. CF-1234).");
+        return;
+      }
+
+      cont.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">Buscando envíos para ${escapeHTML(q)}...</div>`;
+
+      try {
+        const mapa = new Map();
+
+        if (/^\d{8}$/.test(q)) {
+          const snap1 = await db.collection('envios_pedidos').where('dniComprador', '==', q).get();
+          const snap2 = await db.collection('envios_pedidos').where('dniConsulta', '==', q).get();
+          snap1.forEach(doc => mapa.set(doc.id, doc.data()));
+          snap2.forEach(doc => mapa.set(doc.id, doc.data()));
+        } else {
+          const doc = await db.collection('envios_pedidos').doc(q).get();
+          if (doc.exists) mapa.set(doc.id, doc.data());
+        }
+
+        if (mapa.size === 0) {
+          cont.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+              <div class="font-bold text-slate-800 text-sm">No encontramos pedidos con "${escapeHTML(q)}"</div>
+              <p class="text-xs text-slate-500">Verifica tu DNI o código de pedido e inténtalo nuevamente.</p>
+            </div>`;
+          return;
+        }
+
+        const lista = Array.from(mapa.values());
+        cont.innerHTML = lista.map(p => {
+          const despachado = p.estado === 'Despachado';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-extrabold text-slate-400">CÓDIGO DE PEDIDO</span>
+                  <div class="text-base font-black text-slate-900">${escapeHTML(p.codigo)}</div>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${despachado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${escapeHTML(p.estado)}
+                </span>
+              </div>
+
+              <div class="text-xs text-slate-600 space-y-1 border-t border-slate-100 pt-3">
+                <div><strong>Cliente:</strong> ${escapeHTML(p.nombre)} (DNI ${escapeHTML(p.dniComprador)})</div>
+                <div><strong>Productos:</strong> ${escapeHTML(p.productos)}</div>
+                ${p.detalleEntrega ? `<div><strong>Entrega:</strong> ${escapeHTML(p.detalleEntrega)}</div>` : ''}
+              </div>
+
+              ${p.estado === 'Pendiente de registro de envío' ? `
+                <div class="pt-1">
+                  <a href="envios.html?pedido=${encodeURIComponent(p.codigo)}&dni=${encodeURIComponent(p.dniComprador)}"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                    Completar datos de envío ahora →
+                  </a>
+                </div>
+              ` : ''}
+
+              ${(p.numeroGuia || p.claveAgencia || p.fotoGuiaUrl) ? `
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs">
+                  <div class="font-bold text-emerald-950">Datos de seguimiento / guía:</div>
+                  ${p.numeroGuia ? `<div><strong>N° Guía / Tracking:</strong> <span class="font-mono font-bold">${escapeHTML(p.numeroGuia)}</span></div>` : ''}
+                  ${p.claveAgencia ? `<div><strong>Clave de recojo:</strong> <span class="font-mono font-bold">${escapeHTML(p.claveAgencia)}</span></div>` : ''}
+                  ${p.fotoGuiaUrl ? `<a href="${escapeHTML(p.fotoGuiaUrl)}" target="_blank" class="inline-flex items-center gap-1.5 mt-1 text-emerald-700 font-bold underline">Ver foto de mi guía</a>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        cont.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 text-rose-700 text-xs">Error consultando: ${escapeHTML(err.message)}</div>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      generarDiasRecojo();
+
+      const params = new URLSearchParams(window.location.search);
+      const pedidoParam = params.get('pedido');
+      const dniParam = params.get('dni');
+      const tabParam = params.get('tab');
+
+      if (pedidoParam) {
+        cargarOrdenDesdeFirebase(pedidoParam, dniParam);
+      }
+      if (tabParam === 'guia') {
+        cambiarPestana('consultar');
+        if (dniParam || pedidoParam) {
+          document.getElementById('consulta-dni-guia').value = dniParam || pedidoParam;
+          consultarGuias();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
