@@ -48,14 +48,9 @@
       </div>
 
       <div class="flex items-center gap-2.5">
-        <a href="envios.html" title="Registrar envío o consultar guía" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+        <a href="envios.html" title="Registrar envío o consultar guía" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
           <i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i>
           <span>Envíos y Guías</span>
-        </a>
-
-        <a href="index.html" title="Ir al Panel de Control 50/50" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-          <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-500"></i>
-          <span class="hidden sm:inline">Panel</span>
         </a>
 
         <button type="button" onclick="abrirModalCarrito()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
@@ -70,10 +65,10 @@
   <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div class="max-w-xl space-y-2">
-        <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-400">Stock real sincronizado</span>
+        <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-emerald-400">Perfumes 100% Originales</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Encuentra tu próxima fragancia</h2>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Explora los perfumes disponibles en nuestro inventario, agrégalos a tu pedido y genera tu código asociado a tu DNI para registrar tu envío o recojo.
+          Explora nuestras fragancias disponibles, agrégalas a tu pedido y genera tu código asociado a tu DNI para registrar tu envío o recojo.
         </p>
       </div>
 
@@ -90,7 +85,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs sm:text-sm font-semibold text-slate-600">
-        Mostrando <span id="lbl-conteo-productos" class="text-slate-900 font-bold">0</span> perfumes del inventario
+        Mostrando <span id="lbl-conteo-productos" class="text-slate-900 font-bold">0</span> perfumes en catálogo
       </div>
       <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
         <input type="checkbox" id="chk-solo-disponibles" checked onchange="renderizarCatalogo()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
@@ -634,6 +629,22 @@
       }
     }
 
+    // Genera el código correlativo CF-0001, CF-0002, CF-0003... de forma segura en Firestore
+    async function obtenerSiguienteCodigoCorrelativo() {
+      const refContador = db.collection('config_tienda').doc('contador_pedidos');
+      const nuevoNumero = await db.runTransaction(async (transaction) => {
+        const snap = await transaction.get(refContador);
+        const actual = snap.exists ? (Number(snap.data().ultimo) || 0) : 0;
+        const siguiente = actual + 1;
+        transaction.set(refContador, {
+          ultimo: siguiente,
+          actualizado: new Date().toISOString()
+        }, { merge: true });
+        return siguiente;
+      });
+      return 'CF-' + String(nuevoNumero).padStart(4, '0');
+    }
+
     async function generarPedidoYContinuar(btn) {
       if (carrito.length === 0) {
         mostrarToast('Agrega al menos un perfume a tu pedido', 'error');
@@ -664,7 +675,7 @@
           db = firebase.firestore();
         }
 
-        const codigoPedido = 'CF-' + Math.floor(1000 + Math.random() * 9000);
+        const codigoPedido = await obtenerSiguienteCodigoCorrelativo();
         const total = carrito.reduce((acc, item) => acc + (Number(item.precio) || 0) * (Number(item.cantidad) || 1), 0);
         const resumenProductos = carrito.map(i => `${i.cantidad}x ${i.nombre}`).join(', ');
 
