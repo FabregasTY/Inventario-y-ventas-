@@ -54,7 +54,7 @@
               <span id="txt-btn-nube">Conectando...</span>
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Inventario, ventas y reparto 50/50 • Moneda: Soles (S/)</p>
+          <p class="text-xs text-slate-500 mt-0.5">Inventario, ventas, envíos y reparto 50/50 • Moneda: Soles (S/)</p>
         </div>
       </div>
 
@@ -64,6 +64,12 @@
         <a href="tienda.html" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
           <i data-lucide="store" class="w-4 h-4 text-emerald-600"></i>
           <span>Ver Tienda</span>
+        </a>
+
+        <!-- Botón directo a Envíos -->
+        <a href="envios.html" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+          <i data-lucide="truck" class="w-4 h-4 text-slate-600"></i>
+          <span>Envíos</span>
         </a>
 
         <!-- Botón de Acceso Admin (2 usuarios) / Modo Solo Lectura -->
@@ -122,7 +128,7 @@
 
     <!-- Sub-barra superior: Pestañas + Aviso discreto de modo lectura -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="inline-flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
+      <div class="inline-flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
         <button type="button" id="tab-btn-ventas" onclick="cambiarPestana('ventas')"
           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -134,11 +140,17 @@
           <span>Inventario</span>
           <span id="badge-tab-productos" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 tabular-nums">0</span>
         </button>
+        <button type="button" id="tab-btn-envios" onclick="cambiarPestana('envios')"
+          class="hidden solo-admin inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          <i data-lucide="truck" class="w-4 h-4"></i>
+          <span>Pedidos y Envíos</span>
+          <span id="badge-tab-envios" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-extrabold tabular-nums">0</span>
+        </button>
       </div>
 
       <div id="banner-solo-lectura" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 shadow-xs">
         <i data-lucide="eye" class="w-4 h-4 text-amber-600 shrink-0"></i>
-        <span>Modo visualización (precios de venta). <button type="button" onclick="abrirModalAcceso()" class="font-bold text-emerald-700 hover:underline cursor-pointer">Inicia sesión</button> para editar.</span>
+        <span>Modo visualización (precios de venta). <button type="button" onclick="abrirModalAcceso()" class="font-bold text-emerald-700 hover:underline cursor-pointer">Inicia sesión</button> para editar o ver envíos.</span>
       </div>
     </div>
 
@@ -607,6 +619,42 @@
       </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: GESTOR DE PEDIDOS Y GUÍAS DE ENVÍO (SOLO ADMINS)           -->
+    <!-- ===================================================================== -->
+    <div id="vista-envios" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="truck" class="w-5 h-5 text-emerald-400"></i>
+            <div>
+              <h2 class="font-bold text-sm sm:text-base">Pedidos de la Tienda, Comprobantes y Guías</h2>
+              <p class="text-[11px] text-slate-300">Valida los pagos de Yape/Plin y sube las guías o claves para que el cliente las consulte con su DNI.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filtro-estado-envios" onchange="renderizarListaEnvios()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white border border-slate-700 text-xs font-semibold outline-none">
+              <option value="todos">Todos los pedidos</option>
+              <option value="pendientes">Por validar / preparar</option>
+              <option value="Despachado">Despachados</option>
+              <option value="Entregado">Entregados</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="buscador-envios" oninput="renderizarListaEnvios()" placeholder="Buscar por código CF-XXXX, DNI o nombre del cliente..."
+              class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div id="contenedor-lista-envios" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -622,6 +670,67 @@
 
   <!-- Contenedor de notificaciones Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Modal para Cargar Guía / Actualizar Estado de Envío -->
+  <div id="modal-gestion-guia" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="package-check" class="w-5 h-5 text-emerald-600"></i>
+          <h3 id="titulo-modal-guia" class="font-bold text-slate-900 text-sm sm:text-base">Gestionar Envío CF-0000</h3>
+        </div>
+        <button type="button" onclick="cerrarModalGuia()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="guardarDatosGuiaAdmin(event)" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <input type="hidden" id="guia-codigo-pedido" />
+
+        <div id="resumen-pedido-modal" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 text-slate-700"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Estado del Pedido</label>
+          <select id="guia-estado" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="Pendiente de registro de envío">Pendiente de registro de envío</option>
+            <option value="Pago en validación">Pago en validación</option>
+            <option value="Preparando paquete">Preparando paquete</option>
+            <option value="Despachado">Despachado (Guía lista)</option>
+            <option value="Entregado">Entregado</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">N° de Guía / Tracking</label>
+            <input type="text" id="guia-numero" placeholder="Ej. 001-4589231"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Clave de Agencia (si aplica)</label>
+            <input type="text" id="guia-clave" placeholder="Ej. 4829"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono font-bold focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Foto del voucher/boleta de agencia (opcional)</label>
+          <input type="file" id="guia-foto-archivo" accept="image/*,application/pdf"
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          <div id="guia-foto-actual-link" class="mt-1.5 text-xs"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="cerrarModalGuia()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-guardar-guia" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">
+            Guardar y Publicar para Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal de Acceso para los 2 Administradores -->
   <div id="modal-acceso" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -639,7 +748,7 @@
       <!-- Vista Login (cuando está en Solo Lectura) -->
       <form id="form-login-admin" onsubmit="iniciarSesionAdmin(event)" class="p-5 space-y-4 text-xs sm:text-sm">
         <p class="text-slate-600 text-xs">
-          Solo los <strong>2 socios autorizados</strong> pueden agregar perfumes, registrar ventas o modificar montos. Los demás visitantes solo pueden ver precios de venta.
+          Solo los <strong>2 socios autorizados</strong> pueden agregar perfumes, registrar ventas, ver comprobantes o cargar guías de envío.
         </p>
 
         <div>
@@ -666,7 +775,7 @@
         </div>
       </form>
 
-      <!-- Vista Gestión de Usuarios y Sesión (cuando ya inició sesión: cada admin solo ve y edita SU propio PIN) -->
+      <!-- Vista Gestión de Usuarios y Sesión -->
       <div id="panel-sesion-activa" class="hidden p-5 space-y-4 text-xs sm:text-sm">
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
           <div>
@@ -713,7 +822,7 @@
       </div>
       <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-600">
         <p>
-          Proyecto conectado: <strong>ChiquiFragances</strong>. Cualquier perfume o venta que guarden los administradores se actualiza en vivo para todos.
+          Proyecto conectado: <strong>ChiquiFragances</strong>. Cualquier perfume, venta o guía de envío se actualiza en vivo para todos.
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Configuración <code>firebaseConfig</code>:</label>
@@ -744,6 +853,8 @@
     // =========================================================================
     // CONFIGURACIÓN FIJA EN EL CÓDIGO (TODOS LOS DISPOSITIVOS ENTRAN EN VIVO)
     // =========================================================================
+    const URL_PUENTE_GOOGLE = "https://script.google.com/macros/s/AKfycbyXpzUScgomO9bxtJ3yhTyMC2jPUNS3dYMK6FH3VmovbVbYucjSJGKcBLtTIjEuHRWdTQ/exec";
+
     const FIREBASE_CONFIG_FIJA = {
       apiKey: "AIzaSyDx2t3cuzWWaLRwHQchXirfW3x09zKI7eM",
       authDomain: "chiquifragances.firebaseapp.com",
@@ -765,8 +876,10 @@
 
     let dbNube = null;
     let unsubscribeNube = null;
+    let unsubscribeEnvios = null;
     let ignorarSiguienteSnapshot = false;
     let timerGuardadoNube = null;
+    let listaEnviosPedidos = [];
 
     function getDefaultAdmins() {
       return [
@@ -859,6 +972,7 @@
         btnAcceso.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer';
         txtAcceso.textContent = 'Solo Lectura • Entrar';
         if (bannerLectura) bannerLectura.classList.remove('hidden');
+        if (pestanaActiva === 'envios') cambiarPestana('ventas');
       }
 
       document.querySelectorAll('.solo-admin').forEach(el => {
@@ -935,6 +1049,7 @@
         cerrarModalAcceso();
         aplicarPermisosUI();
         renderizarTodo();
+        renderizarListaEnvios();
         mostrarToast(`Bienvenido, ${adminLogueado}. Modo edición activado.`);
       } else {
         mostrarToast('PIN incorrecto. Verifica tu clave de administrador.', 'error');
@@ -1080,6 +1195,10 @@
         unsubscribeNube();
         unsubscribeNube = null;
       }
+      if (unsubscribeEnvios) {
+        unsubscribeEnvios();
+        unsubscribeEnvios = null;
+      }
       dbNube = null;
       localStorage.removeItem(CLOUD_CONFIG_KEY);
       actualizarBadgeNube(false);
@@ -1115,6 +1234,7 @@
         actualizarBadgeNube(true);
 
         if (unsubscribeNube) unsubscribeNube();
+        if (unsubscribeEnvios) unsubscribeEnvios();
 
         const docRef = dbNube.doc(CLOUD_DOC_PATH);
 
@@ -1144,6 +1264,28 @@
           console.error('Error Firestore:', err);
           actualizarBadgeNube(false);
         });
+
+        // Escucha en vivo de pedidos y envíos de clientes
+        unsubscribeEnvios = dbNube.collection('envios_pedidos').onSnapshot((snap) => {
+          const arr = [];
+          snap.forEach(doc => arr.push({ id: doc.id, ...doc.data() }));
+          arr.sort((a, b) => {
+            const fa = a.fechaRegistroEnvio || a.fechaCreacion || '';
+            const fb = b.fechaRegistroEnvio || b.fechaCreacion || '';
+            return fb.localeCompare(fa);
+          });
+          listaEnviosPedidos = arr;
+
+          const pendientes = arr.filter(p => p.estado !== 'Despachado' && p.estado !== 'Entregado').length;
+          const badge = document.getElementById('badge-tab-envios');
+          if (badge) badge.textContent = pendientes;
+
+          if (esAdmin()) {
+            renderizarListaEnvios();
+          }
+        }, (err) => {
+          console.error('Error leyendo envios_pedidos:', err);
+        });
       } catch (e) {
         console.error('Error iniciando Firebase:', e);
         actualizarBadgeNube(false);
@@ -1170,6 +1312,219 @@
     }
 
     // =========================================================================
+    // GESTOR DE PEDIDOS Y GUÍAS DE ENVÍO (ETAPA 3)
+    // =========================================================================
+    function renderizarListaEnvios() {
+      const cont = document.getElementById('contenedor-lista-envios');
+      if (!cont) return;
+
+      const filtroEstado = document.getElementById('filtro-estado-envios')?.value || 'todos';
+      const q = (document.getElementById('buscador-envios')?.value || '').trim().toLowerCase();
+
+      const filtrados = listaEnviosPedidos.filter(p => {
+        if (filtroEstado === 'pendientes' && (p.estado === 'Despachado' || p.estado === 'Entregado')) return false;
+        if (filtroEstado !== 'todos' && filtroEstado !== 'pendientes' && p.estado !== filtroEstado) return false;
+        if (q) {
+          const texto = `${p.codigo || ''} ${p.dniComprador || ''} ${p.dniConsulta || ''} ${p.nombre || ''} ${p.productos || ''}`.toLowerCase();
+          if (!texto.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        cont.innerHTML = `
+          <div class="col-span-full py-10 px-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+            No hay pedidos de envío que coincidan con el filtro seleccionado.
+          </div>
+        `;
+        return;
+      }
+
+      cont.innerHTML = filtrados.map(p => {
+        const codigo = escapeHTML(p.codigo || p.id);
+        const estado = escapeHTML(p.estado || 'Pendiente');
+        const esDespachado = p.estado === 'Despachado' || p.estado === 'Entregado';
+        const badgeEstado = esDespachado
+          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : (p.estado === 'Pago en validación' ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200');
+
+        const telLimpio = String(p.celular || '').replace(/\D/g, '');
+        const waCliente = telLimpio.length === 9
+          ? `<a href="https://wa.me/51${telLimpio}" target="_blank" class="inline-flex items-center gap-1 text-emerald-700 font-bold hover:underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> ${escapeHTML(p.celular)}</a>`
+          : '';
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-black text-slate-900 text-sm sm:text-base tracking-wide">${codigo}</span>
+                    ${Number(p.monto) > 0 ? `<span class="text-xs font-extrabold text-emerald-700 tabular-nums">${formatPEN(p.monto)}</span>` : ''}
+                  </div>
+                  <div class="text-xs font-bold text-slate-700 mt-0.5">${escapeHTML(p.nombre || 'Cliente')} • DNI: <span class="font-mono">${escapeHTML(p.dniComprador || '-')}</span></div>
+                  ${waCliente ? `<div class="text-xs mt-0.5">Cel: ${waCliente}</div>` : ''}
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${badgeEstado}">${estado}</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-700 space-y-1">
+                <div><strong>Productos:</strong> ${escapeHTML(p.productos || '-')}</div>
+                ${p.detalleEntrega ? `<div><strong>Entrega:</strong> ${escapeHTML(p.detalleEntrega)}</div>` : '<div class="text-amber-700">El cliente aún no completa sus datos de envío.</div>'}
+              </div>
+
+              ${(p.numeroGuia || p.claveAgencia || p.fotoGuiaUrl) ? `
+                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+                  ${p.numeroGuia ? `<div><strong>Guía:</strong> <span class="font-mono font-bold">${escapeHTML(p.numeroGuia)}</span></div>` : ''}
+                  ${p.claveAgencia ? `<div><strong>Clave:</strong> <span class="font-mono font-bold">${escapeHTML(p.claveAgencia)}</span></div>` : ''}
+                  ${p.fotoGuiaUrl ? `<div><a href="${escapeHTML(p.fotoGuiaUrl)}" target="_blank" class="font-bold text-emerald-700 underline">Ver foto de guía subida</a></div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${p.comprobanteUrl ? `
+                  <a href="${escapeHTML(p.comprobanteUrl)}" target="_blank"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>Ver Yape/Plin</span>
+                  </a>
+                ` : '<span class="text-[11px] text-slate-400">Sin comprobante</span>'}
+
+                <button type="button" onclick="registrarVentaDesdePedido('${escapeHTML(p.codigo || p.id)}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                  <span>Pasar a Ventas</span>
+                </button>
+              </div>
+
+              <button type="button" onclick="abrirModalGuia('${escapeHTML(p.codigo || p.id)}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Cargar Guía / Estado</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function abrirModalGuia(codigo) {
+      if (!verificarPermisoAdmin()) return;
+      const p = listaEnviosPedidos.find(item => (item.codigo || item.id) === codigo);
+      if (!p) return;
+
+      document.getElementById('guia-codigo-pedido').value = codigo;
+      document.getElementById('titulo-modal-guia').textContent = `Gestionar Envío • ${codigo}`;
+      document.getElementById('resumen-pedido-modal').innerHTML = `
+        <div><strong>Cliente:</strong> ${escapeHTML(p.nombre)} (DNI ${escapeHTML(p.dniComprador)})</div>
+        <div><strong>Productos:</strong> ${escapeHTML(p.productos)}</div>
+        ${p.detalleEntrega ? `<div><strong>Destino/Modalidad:</strong> ${escapeHTML(p.detalleEntrega)}</div>` : ''}
+      `;
+
+      document.getElementById('guia-estado').value = p.estado || 'Pago en validación';
+      document.getElementById('guia-numero').value = p.numeroGuia || '';
+      document.getElementById('guia-clave').value = p.claveAgencia || '';
+      document.getElementById('guia-foto-archivo').value = '';
+      document.getElementById('guia-foto-actual-link').innerHTML = p.fotoGuiaUrl
+        ? `<a href="${escapeHTML(p.fotoGuiaUrl)}" target="_blank" class="text-emerald-700 font-bold underline">Ver foto actual de la guía</a>`
+        : '';
+
+      document.getElementById('modal-gestion-guia').classList.remove('hidden');
+    }
+
+    function cerrarModalGuia() {
+      document.getElementById('modal-gestion-guia').classList.add('hidden');
+    }
+
+    function leerArchivoBase64Admin(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function guardarDatosGuiaAdmin(e) {
+      e.preventDefault();
+      if (!verificarPermisoAdmin() || !dbNube) return;
+
+      const codigo = document.getElementById('guia-codigo-pedido').value;
+      const estado = document.getElementById('guia-estado').value;
+      const numeroGuia = document.getElementById('guia-numero').value.trim();
+      const claveAgencia = document.getElementById('guia-clave').value.trim();
+      const fileInput = document.getElementById('guia-foto-archivo');
+      const file = fileInput.files && fileInput.files[0];
+
+      const btn = document.getElementById('btn-guardar-guia');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        const pActual = listaEnviosPedidos.find(item => (item.codigo || item.id) === codigo) || {};
+        let fotoGuiaUrl = pActual.fotoGuiaUrl || '';
+
+        if (file) {
+          const base64 = await leerArchivoBase64Admin(file);
+          const resp = await fetch(URL_PUENTE_GOOGLE, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'subir_comprobante',
+              base64: base64,
+              mimeType: file.type,
+              fileName: `GUIA_${codigo}_${file.name}`
+            })
+          });
+          const dataDrive = await resp.json();
+          if (dataDrive?.ok && dataDrive.url) {
+            fotoGuiaUrl = dataDrive.url;
+          }
+        }
+
+        await dbNube.collection('envios_pedidos').doc(codigo).set({
+          estado: estado,
+          numeroGuia: numeroGuia,
+          claveAgencia: claveAgencia,
+          fotoGuiaUrl: fotoGuiaUrl,
+          fechaActualizacionAdmin: new Date().toISOString()
+        }, { merge: true });
+
+        cerrarModalGuia();
+        mostrarToast(`Pedido ${codigo} actualizado (${estado})`);
+      } catch (err) {
+        mostrarToast('Error guardando guía: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar y Publicar para Cliente';
+      }
+    }
+
+    function registrarVentaDesdePedido(codigo) {
+      if (!verificarPermisoAdmin()) return;
+      const p = listaEnviosPedidos.find(item => (item.codigo || item.id) === codigo);
+      if (!p) return;
+
+      cambiarPestana('ventas');
+      cancelarEdicionVenta();
+      document.getElementById('venta-nombre').value = p.productos || '';
+      if (Number(p.monto) > 0) {
+        document.getElementById('venta-precio').value = Number(p.monto).toFixed(2);
+      }
+      document.getElementById('venta-nota').value = `${codigo} - ${p.nombre || ''}`.trim();
+      if (Array.isArray(p.items) && p.items.length === 1 && p.items[0].id) {
+        document.getElementById('venta-prod-id').value = p.items[0].id;
+        const prodInv = state.productos.find(x => x.id === p.items[0].id);
+        if (prodInv) document.getElementById('venta-costo-ref').value = prodInv.precioCompra;
+      }
+      document.getElementById('form-venta').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      mostrarToast(`Datos de ${codigo} cargados en Ventas. Elige quién cobró y guarda.`);
+    }
+
+    // =========================================================================
     // UTILIDADES DE FORMATO Y NAVEGACIÓN
     // =========================================================================
     function formatPEN(monto) {
@@ -1192,12 +1547,12 @@
     }
 
     function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     function mostrarToast(mensaje, tipo = 'success') {
@@ -1234,20 +1589,25 @@
       pestanaActiva = tab;
       const vistaVentas = document.getElementById('vista-ventas');
       const vistaProductos = document.getElementById('vista-productos');
+      const vistaEnvios = document.getElementById('vista-envios');
       const btnVentas = document.getElementById('tab-btn-ventas');
       const btnProductos = document.getElementById('tab-btn-productos');
+      const btnEnvios = document.getElementById('tab-btn-envios');
 
-      if (tab === 'ventas') {
-        vistaVentas.classList.remove('hidden');
-        vistaProductos.classList.add('hidden');
-        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
-        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
-      } else {
-        vistaVentas.classList.add('hidden');
-        vistaProductos.classList.remove('hidden');
-        btnProductos.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
-        btnVentas.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+      const activoClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+      const inactivoClass = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+
+      vistaVentas.classList.toggle('hidden', tab !== 'ventas');
+      vistaProductos.classList.toggle('hidden', tab !== 'productos');
+      if (vistaEnvios) vistaEnvios.classList.toggle('hidden', tab !== 'envios');
+
+      btnVentas.className = tab === 'ventas' ? activoClass : inactivoClass;
+      btnProductos.className = tab === 'productos' ? activoClass : inactivoClass;
+      if (btnEnvios && esAdmin()) {
+        btnEnvios.className = tab === 'envios' ? activoClass : inactivoClass;
       }
+
+      if (tab === 'envios') renderizarListaEnvios();
       lucide.createIcons();
     }
 
@@ -1262,17 +1622,14 @@
       const sumaAportes = aporte1 + aporte2;
       const costoPromedio = costoTotal / unidadesTotal;
 
-      // Diferencial de aporte respecto al 50/50
       const mitadAportes = sumaAportes / 2;
       const diferencialS1 = aporte1 - mitadAportes;
 
-      // Ventas registradas
       const unidadesVendidas = state.ventas.length;
       const unidadesRestantes = Math.max(0, unidadesTotal - unidadesVendidas);
       const totalRecaudado = state.ventas.reduce((acc, v) => acc + (Number(v.precio) || 0), 0);
       const gananciaNetaLote = totalRecaudado - costoTotal;
 
-      // Cobros por socio
       let cobradoS1 = 0;
       let cobradoS2 = 0;
       let cobradoComun = 0;
@@ -1294,7 +1651,6 @@
       const netoFinalS1 = (correspondeS1 - aporte1);
       const netoFinalS2 = (correspondeS2 - aporte2);
 
-      // Totales del inventario
       const invUnidades = state.productos.reduce((acc, p) => acc + (parseInt(p.cantidad, 10) || 0), 0);
       const invCostoTotal = state.productos.reduce((acc, p) => acc + ((Number(p.precioCompra) || 0) * (parseInt(p.cantidad, 10) || 0)), 0);
       const invVentaTotal = state.productos.reduce((acc, p) => acc + ((Number(p.precioVenta) || 0) * (parseInt(p.cantidad, 10) || 0)), 0);
@@ -1589,7 +1945,6 @@
       const calc = calcularTodo();
       const autorizado = esAdmin();
 
-      // Etiquetas dinámicas con nombres de socios
       document.getElementById('lbl-aporte-s1').textContent = `Aporte ${state.socio1} (S/)`;
       document.getElementById('lbl-aporte-s2').textContent = `Aporte ${state.socio2} (S/)`;
       document.getElementById('card-s1-nombre').textContent = state.socio1;
@@ -1606,7 +1961,6 @@
       document.getElementById('lbl-total-modelos').textContent = state.productos.length;
       document.getElementById('txt-resumen-catalogo').textContent = `${calc.invUnidades} unid. • ${formatPEN(calc.invCostoTotal)}`;
 
-      // Alerta cuadre de aportes
       const alertaCuadre = document.getElementById('alerta-cuadre-compra');
       const difCompra = calc.sumaAportes - calc.costoTotal;
       if (Math.abs(difCompra) < 0.01) {
@@ -1617,7 +1971,6 @@
         alertaCuadre.innerHTML = `<span>Suma aportada (dif. ${formatPENConSigno(difCompra)}):</span><span class="font-bold">${formatPEN(calc.sumaAportes)}</span>`;
       }
 
-      // KPIs Superiores
       document.getElementById('kpi-costo-venta').textContent = formatPEN(calc.costoTotal);
       document.getElementById('kpi-unidades-detalle').textContent =
         `${calc.unidadesTotal} unidades • Costo prom: ${formatPEN(calc.costoPromedio)}`;
@@ -1649,7 +2002,6 @@
         document.getElementById('kpi-ajuste-detalle').textContent = `A favor de ${state.socio2} (puso más capital)`;
       }
 
-      // Banner Acción Directa en Liquidación
       const textoAccion = document.getElementById('texto-accion-directa');
       if (absDif < 0.01) {
         textoAccion.innerHTML = `<strong>Aportes nivelados al 50/50:</strong> Ambos pusieron el mismo capital (${formatPEN(calc.aporte1)}). Todo el dinero que entre de las ventas se divide exactamente <strong>mitad y mitad</strong>.`;
@@ -1659,7 +2011,6 @@
         textoAccion.innerHTML = `<strong>Ajuste automático activo:</strong> ${acreedor} aportó <strong>${formatPEN(absDif)}</strong> más que ${deudor} en la compra. Ese monto se compensa automáticamente a favor de ${acreedor} al repartir las ventas.`;
       }
 
-      // Tarjetas de Socios
       document.getElementById('card-s1-aporte').textContent = formatPEN(calc.aporte1);
       document.getElementById('card-s1-mitad-ventas').textContent = formatPEN(calc.mitadVentas);
       document.getElementById('card-s1-ajuste').textContent = formatPENConSigno(calc.diferencialS1);
@@ -1698,7 +2049,6 @@
         tagS2.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
       }
 
-      // Liquidación de caja actual
       const txtCaja = document.getElementById('txt-liquidacion-caja');
       if (calc.totalRecaudado === 0 && absDif < 0.01) {
         txtCaja.innerHTML = `Aún no hay ventas registradas. Cuando cobren las ventas, aquí verás exactamente cuánto debe transferir un socio al otro.`;
@@ -1710,14 +2060,12 @@
         txtCaja.innerHTML = `Para cuadrar la caja hoy, <strong class="text-amber-300">${escapeHTML(state.socio1)}</strong> debe transferir <strong class="text-emerald-400 text-base">${formatPEN(Math.abs(calc.saldoCajaS1))}</strong> a <strong class="text-white">${escapeHTML(state.socio2)}</strong>.`;
       }
 
-      // Prueba de Equidad 50/50
       document.getElementById('txt-prueba-equidad').innerHTML = `
         <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio1)}:</span><strong>${formatPENConSigno(calc.netoFinalS1)}</strong></div>
         <div class="flex justify-between"><span>Resultado neto ${escapeHTML(state.socio2)}:</span><strong>${formatPENConSigno(calc.netoFinalS2)}</strong></div>
         <div class="pt-1 border-t border-emerald-200/80 text-[11px] text-emerald-800">Ambos terminan con exactamente el mismo resultado neto (50/50).</div>
       `;
 
-      // Badge stock ventas
       document.getElementById('badge-stock-ventas').textContent = `Disponibles: ${calc.unidadesRestantes} de ${calc.unidadesTotal}`;
 
       renderizarSelectorProductos();
@@ -1748,9 +2096,6 @@
       select.value = valorPrevio;
     }
 
-    // =========================================================================
-    // EDICIÓN RÁPIDA EN LÍNEA AL HACER CLIC ENCIMA DEL PRECIO
-    // =========================================================================
     function activarEdicionPrecioEnLinea(celdaEl, tipo, id, campo) {
       if (!esAdmin()) return;
       if (celdaEl.querySelector('input')) return;
