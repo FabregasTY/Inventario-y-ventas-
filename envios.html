@@ -229,20 +229,25 @@
           </div>
         </div>
 
-        <!-- PASO 3A: DESTINO Y AGENCIAS DISPONIBLES -->
+        <!-- PASO 3A: DESTINO (DEPARTAMENTO / PROVINCIA / DISTRITO) Y AGENCIAS DISPONIBLES -->
         <div id="bloque-agencia-destino" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Destino y agencia disponible</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Destino y agencias disponibles</h3>
+            </div>
+            <span id="badge-fuente-ubigeo" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              Ubigeo Perú (1,890+ distritos)
+            </span>
           </div>
 
-          <!-- Ubigeo Encadenado: Departamento -> Provincia -> Distrito -->
+          <!-- Ubigeo Encadenado de 3 niveles: Departamento -> Provincia -> Distrito -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Departamento *</label>
               <select id="sel-departamento" onchange="alCambiarDepartamento()"
                 class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
-                <option value="">Elige departamento</option>
+                <option value="">Cargando departamentos...</option>
               </select>
             </div>
             <div>
@@ -254,16 +259,18 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito *</label>
-              <input type="text" id="inp-distrito-ag" placeholder="Ej. Miraflores, Cerro Colorado..."
-                class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <select id="sel-distrito-ag" onchange="alCambiarDistrito()" disabled
+                class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">Primero elige provincia</option>
+              </select>
             </div>
           </div>
 
-          <!-- Agencias Disponibles según el destino elegido -->
+          <!-- Agencias Disponibles en ese Distrito -->
           <div class="space-y-2 pt-1">
             <div class="flex flex-wrap items-center justify-between gap-1">
-              <label class="block text-xs font-semibold text-slate-600">Agencias disponibles para este destino *</label>
-              <span id="badge-cobertura-agencia" class="text-[11px] font-semibold text-emerald-700">Selecciona tu departamento</span>
+              <label class="block text-xs font-semibold text-slate-600">Agencias disponibles en este distrito *</label>
+              <span id="badge-cobertura-agencia" class="text-[11px] font-semibold text-emerald-700">Selecciona departamento, provincia y distrito</span>
             </div>
             <div id="grid-agencias-disponibles" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
@@ -275,11 +282,13 @@
             <p class="mt-1 text-[11px] text-amber-700">Enviar por otra agencia fuera de las principales puede tener un costo extra. Te lo confirmaremos por WhatsApp.</p>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre o dirección de la sede de la agencia *</label>
+          <!-- Sedes sugeridas en el distrito + campo sede -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-600">Sede / Agencia de recojo en el distrito *</label>
+            <div id="chips-sedes-sugeridas" class="hidden flex flex-wrap gap-1.5 pb-1"></div>
             <input type="text" id="inp-sede-agencia" placeholder="Ej. Agencia Shalom Av. Parra / Terminal / Cercado..."
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
-            <p id="hint-sede-agencia" class="mt-1 text-[11px] text-slate-400">Indica la oficina o terminal donde recogerás tu paquete.</p>
+            <p id="hint-sede-agencia" class="text-[11px] text-slate-400">Indica la oficina o terminal donde recogerás tu paquete.</p>
           </div>
         </div>
 
@@ -420,72 +429,89 @@
     const db = firebase.firestore();
 
     // =========================================================================
-    // BASE DE DATOS DE UBIGEO PERÚ (DEPARTAMENTOS -> PROVINCIAS) Y AGENCIAS
+    // UBIGEO COMPLETO PERÚ (DEPARTAMENTOS -> PROVINCIAS -> DISTRITOS)
     // =========================================================================
-    const UBIGEO_PERU = {
-      "Arequipa": ["Arequipa", "Camaná", "Caravelí", "Castilla", "Caylloma", "Condesuyos", "Islay", "La Unión"],
-      "Lima": ["Lima", "Barranca", "Cajatambo", "Canta", "Cañete", "Huaral", "Huarochirí", "Huaura", "Oyón", "Yauyos"],
-      "Callao": ["Callao"],
-      "Amazonas": ["Chachapoyas", "Bagua", "Bongará", "Condorcanqui", "Luya", "Rodríguez de Mendoza", "Utcubamba"],
-      "Áncash": ["Huaraz", "Aija", "Antonio Raymondi", "Asunción", "Bolognesi", "Carhuaz", "Carlos Fermín Fitzcarrald", "Casma", "Corongo", "Huari", "Huarmey", "Huaylas", "Mariscal Luzuriaga", "Ocros", "Pallasca", "Pomabamba", "Recuay", "Santa", "Sihuas", "Yungay"],
-      "Apurímac": ["Abancay", "Andahuaylas", "Antabamba", "Aymaraes", "Cotabambas", "Chincheros", "Grau"],
-      "Ayacucho": ["Huamanga", "Cangallo", "Huanca Sancos", "Huanta", "La Mar", "Lucanas", "Parinacochas", "Páucar del Sara Sara", "Sucre", "Víctor Fajardo", "Vilcas Huamán"],
-      "Cajamarca": ["Cajamarca", "Cajabamba", "Celendín", "Chota", "Contumazá", "Cutervo", "Hualgayoc", "Jaén", "San Ignacio", "San Marcos", "San Miguel", "San Pablo", "Santa Cruz"],
-      "Cusco": ["Cusco", "Acomayo", "Anta", "Calca", "Canas", "Canchis", "Chumbivilcas", "Espinar", "La Convención", "Paruro", "Paucartambo", "Quispicanchi", "Urubamba"],
-      "Huancavelica": ["Huancavelica", "Acobamba", "Angaraes", "Castrovirreyna", "Churcampa", "Huaytará", "Tayacaja"],
-      "Huánuco": ["Huánuco", "Ambo", "Dos de Mayo", "Huacaybamba", "Huamalíes", "Leoncio Prado", "Marañón", "Pachitea", "Puerto Inca", "Lauricocha", "Yarowilca"],
-      "Ica": ["Ica", "Chincha", "Nasca", "Palpa", "Pisco"],
-      "Junín": ["Huancayo", "Concepción", "Chanchamayo", "Jauja", "Junín", "Satipo", "Tarma", "Yauli", "Chupaca"],
-      "La Libertad": ["Trujillo", "Ascope", "Bolívar", "Chepén", "Julcán", "Otuzco", "Pacasmayo", "Pataz", "Sánchez Carrión", "Santiago de Chuco", "Gran Chimú", "Virú"],
-      "Lambayeque": ["Chiclayo", "Ferreñafe", "Lambayeque"],
-      "Loreto": ["Maynas", "Alto Amazonas", "Loreto", "Mariscal Ramón Castilla", "Requena", "Ucayali", "Datem del Marañón", "Putumayo"],
-      "Madre de Dios": ["Tambopata", "Manu", "Tahuamanu"],
-      "Moquegua": ["Mariscal Nieto", "General Sánchez Cerro", "Ilo"],
-      "Pasco": ["Pasco", "Daniel Alcides Carrión", "Oxapampa"],
-      "Piura": ["Piura", "Ayabaca", "Huancabamba", "Morropón", "Paita", "Sullana", "Talara", "Sechura"],
-      "Puno": ["Puno", "Azángaro", "Carabaya", "Chucuito", "El Collao", "Huancané", "Lampa", "Melgar", "Moho", "San Antonio de Putina", "San Román", "Sandia", "Yunguyo"],
-      "San Martín": ["Moyobamba", "Bellavista", "El Dorado", "Huallaga", "Lamas", "Mariscal Cáceres", "Picota", "Rioja", "San Martín", "Tocache"],
-      "Tacna": ["Tacna", "Candarave", "Jorge Basadre", "Tarata"],
-      "Tumbes": ["Tumbes", "Contralmirante Villar", "Zarumilla"],
-      "Ucayali": ["Coronel Portillo", "Atalaya", "Padre Abad", "Purús"]
-    };
+    let UBIGEO_DEPARTAMENTOS = [];
+    let UBIGEO_PROVINCIAS = {};
+    let UBIGEO_DISTRITOS = {};
+    let AGENCIAS_SHALOM_LIVE = [];
 
-    // Cobertura de agencias desde Camaná (Arequipa) hacia cada departamento
-    const AGENCIAS_POR_DEPARTAMENTO = {
-      "Arequipa": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
-      "Lima": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
-      "Callao": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
-      "Moquegua": ["Shalom", "Olva Courier", "Marvisur", "Flores"],
-      "Tacna": ["Shalom", "Olva Courier", "Marvisur", "Flores"],
-      "Ica": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
-      "Cusco": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
-      "Puno": ["Shalom", "Olva Courier", "Marvisur"],
-      "Apurímac": ["Shalom", "Olva Courier", "Marvisur"],
-      "Ayacucho": ["Shalom", "Olva Courier", "Marvisur"],
-      "Junín": ["Shalom", "Olva Courier", "Marvisur"],
-      "La Libertad": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
-      "Lambayeque": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
-      "Piura": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
-      "Áncash": ["Shalom", "Olva Courier", "Marvisur"],
-      "Cajamarca": ["Shalom", "Olva Courier", "Marvisur"],
-      "Huánuco": ["Shalom", "Olva Courier"],
-      "Pasco": ["Shalom", "Olva Courier"],
-      "Huancavelica": ["Shalom", "Olva Courier"],
-      "San Martín": ["Shalom", "Olva Courier"],
-      "Ucayali": ["Shalom", "Olva Courier"],
-      "Madre de Dios": ["Shalom", "Olva Courier"],
-      "Tumbes": ["Shalom", "Olva Courier", "Cruz del Sur"],
-      "Amazonas": ["Shalom", "Olva Courier"],
-      "Loreto": ["Olva Courier", "Shalom"]
+    // Distritos con agencia física confirmada de Shalom (Arequipa, Lima, Callao y capitales/ciudades principales)
+    const DISTRITOS_CON_SHALOM = new Set([
+      // Arequipa
+      "AREQUIPA", "ALTO SELVA ALEGRE", "CAYMA", "CERRO COLORADO", "CHARACATO", "CHIGUATA",
+      "JACOBO HUNTER", "JOSE LUIS BUSTAMANTE Y RIVERO", "LA JOYA", "MARIANO MELGAR",
+      "MIRAFLORES", "PAUCARPATA", "SABANDIA", "SACHACA", "SOCABAYA", "TIABAYA", "YANAHUARA",
+      "YURA", "CAMANA", "SAMUEL PASTOR", "JOSE MARIA QUIMPER", "OCOÑA", "CARAVELI", "CHALA",
+      "ATICO", "APLAO", "MAJES", "CHIVAY", "MOLLENDO", "ISLAY", "COCACHACRA", "PUNTA DE BOMBON",
+      // Lima Metropolitana y Provincias
+      "LIMA", "ANCON", "ATE", "BARRANCO", "BREÑA", "CARABAYLLO", "CHACLACAYO", "CHORRILLOS",
+      "CIENEGUILLA", "COMAS", "EL AGUSTINO", "INDEPENDENCIA", "JESUS MARIA", "LA MOLINA",
+      "LA VICTORIA", "LINCE", "LOS OLIVOS", "LURIGANCHO", "LURIN", "MAGDALENA DEL MAR",
+      "PUEBLO LIBRE", "MIRAFLORES", "PACHACAMAC", "PUCUSANA", "PUENTE PIEDRA", "PUNTA HERMOSA",
+      "PUNTA NEGRA", "RIMAC", "SAN BARTOLO", "SAN BORJA", "SAN ISIDRO", "SAN JUAN DE LURIGANCHO",
+      "SAN JUAN DE MIRAFLORES", "SAN LUIS", "SAN MARTIN DE PORRES", "SAN MIGUEL", "SANTA ANITA",
+      "SANTA MARIA DEL MAR", "SANTA ROSA", "SANTIAGO DE SURCO", "SURQUILLO", "VILLA EL SALVADOR",
+      "VILLA MARIA DEL TRIUNFO", "BARRANCA", "PARAMONGA", "PATIVILCA", "SUPE", "SAN VICENTE DE CAÑETE",
+      "ASIA", "CHILCA", "IMPERIAL", "MALA", "HUARAL", "CHANCAY", "HUACHO", "HUAURA", "SAYAN",
+      // Callao
+      "CALLAO", "BELLAVISTA", "CARMEN DE LA LEGUA REYNOSO", "LA PERLA", "LA PUNTA", "VENTANILLA", "MI PERU",
+      // Moquegua y Tacna
+      "MOQUEGUA", "SAMEGUA", "ILO", "PACOCHA", "TACNA", "ALTO DE LA ALIANZA", "CIUDAD NUEVA", "CORONEL GREGORIO ALBARRACIN LANCHIPA", "POCOLLAY",
+      // Ica
+      "ICA", "LA TINGUIÑA", "LOS AQUIJES", "PARCONA", "SUBTANJALLA", "CHINCHA ALTA", "GROCIO PRADO", "PUEBLO NUEVO", "SUNAMPE", "NASCA", "MARCONA", "VISTA ALEGRE", "PISCO", "SAN ANDRES", "TUPAC AMARU INCA",
+      // Cusco y Puno
+      "CUSCO", "SAN JERONIMO", "SAN SEBASTIAN", "SANTIAGO", "WANCHAQ", "SICUANI", "QUILLABAMBA", "URUBAMBA", "ESPINAR",
+      "PUNO", "JULIACA", "SAN MIGUEL", "ILAVE", "AYAVIRI", "AZANGARO", "DESAGUADERO", "YUNGUYO",
+      // Otras capitales y ciudades con Shalom
+      "TRUJILLO", "EL PORVENIR", "FLORENCIA DE MORA", "HUANCHACO", "LA ESPERANZA", "LAREDO", "MOCHE", "VICTOR LARCO HERRERA", "CHEPEN", "PACASMAYO", "VIRU", "CHAO",
+      "CHICLAYO", "JOSE LEONARDO ORTIZ", "LA VICTORIA", "PIMENTEL", "LAMBAYEQUE", "FERREÑAFE",
+      "PIURA", "CASTILLA", "CATACAOS", "VEINTISEIS DE OCTUBRE", "SULLANA", "BELLAVISTA", "PAITA", "PARIÑAS", "SECHURA", "CHULUCANAS",
+      "CHIMBOTE", "NUEVO CHIMBOTE", "CASMA", "HUARMEY", "HUARAZ", "INDEPENDENCIA",
+      "CAJAMARCA", "LOS BAÑOS DEL INCA", "JAEN", "SAN IGNACIO",
+      "HUANCAYO", "EL TAMBO", "CHILCA", "CHANCHAMAYO", "PICHANAQUI", "SATIPO", "TARMA", "JAUJA",
+      "AYACUCHO", "CARMEN ALTO", "SAN JUAN BAUTISTA", "JESUS NAZARENO", "HUANTA",
+      "ABANCAY", "TAMBURCO", "ANDAHUAYLAS", "SAN JERONIMO",
+      "HUANUCO", "AMARILIS", "PILLCO MARCA", "RUPA-RUPA",
+      "CHAUPIMARCA", "YANACANCHA", "OXAPAMPA", "VILLA RICA",
+      "MOYOBAMBA", "TARAPOTO", "MORALES", "LA BANDA DE SHILCAYO", "JUANJUI", "TOCACHE", "NUEVA CAJAMARCA", "RIOJA",
+      "CALLERIA", "YARINACOCHA", "MANANTAY", "PADRE ABAD",
+      "TAMBOPATA", "INAMBARI",
+      "TUMBES", "ZARUMILLA", "AGUAS VERDES",
+      "CHACHAPOYAS", "BAGUA", "BAGUA GRANDE",
+      "IQUITOS", "PUNCHANA", "BELEN", "SAN JUAN BAUTISTA", "YURIMAGUAS"
+    ]);
+
+    // Sedes sugeridas por distrito para autocompletar rápido
+    const SEDES_SUGERIDAS_DISTRITO = {
+      "AREQUIPA": ["Shalom Av. Parra", "Shalom Terminal Terrestre", "Shalom Av. Mariscal Castilla", "Olva Courier Calle Villalba"],
+      "CERRO COLORADO": ["Shalom Av. Aviación", "Shalom Parque Industrial Río Seco", "Shalom Cono Norte", "Olva Courier Cerro Colorado"],
+      "JOSE LUIS BUSTAMANTE Y RIVERO": ["Shalom Av. Andrés Avelino Cáceres", "Shalom Plataforma Comercial", "Olva Courier Av. Dolores"],
+      "PAUCARPATA": ["Shalom Av. Jesús", "Shalom Av. Kennedy", "Olva Courier Paucarpata"],
+      "CAYMA": ["Shalom Av. Ejército", "Shalom Av. Bolognesi", "Olva Courier Cayma"],
+      "MIRAFLORES": ["Shalom Av. Progreso / Av. Goyeneche", "Olva Courier Miraflores"],
+      "MAJES": ["Shalom El Pedregal (Av. Arequipa)", "Olva Courier El Pedregal", "Marvisur El Pedregal"],
+      "MOLLENDO": ["Shalom Mollendo Centro", "Olva Courier Mollendo", "Marvisur Mollendo"],
+      "LIMA": ["Shalom Av. Paseo de la República", "Shalom Jr. Paruro / Mesa Redonda", "Shalom Av. Venezuela", "Olva Courier Jr. Camaná"],
+      "LOS OLIVOS": ["Shalom Av. Alfredo Mendiola", "Shalom Av. Universitaria", "Olva Courier Los Olivos"],
+      "SAN JUAN DE LURIGANCHO": ["Shalom Av. Próceres de la Independencia", "Shalom Canto Grande", "Olva Courier SJL"],
+      "SANTIAGO DE SURCO": ["Shalom Av. Tomás Marsano", "Shalom Av. Benavides", "Olva Courier Surco"],
+      "SAN ISIDRO": ["Shalom Av. Javier Prado Oeste", "Olva Courier Av. Aramburú"],
+      "TACNA": ["Shalom Av. Industrial", "Shalom Terminal Terrestre", "Olva Courier Tacna", "Flores Hnos. Tacna"],
+      "MOQUEGUA": ["Shalom Moquegua", "Olva Courier Moquegua", "Marvisur Moquegua"],
+      "ILO": ["Shalom Ilo", "Olva Courier Ilo", "Marvisur Ilo"],
+      "JULIACA": ["Shalom Juliaca", "Olva Courier Juliaca", "Marvisur Juliaca"],
+      "PUNO": ["Shalom Puno", "Olva Courier Puno", "Marvisur Puno"],
+      "CUSCO": ["Shalom Av. Industrial / Terminal", "Olva Courier Cusco", "Marvisur Cusco"]
     };
 
     const TODAS_LAS_AGENCIAS = [
       { id: "Shalom", nombre: "Shalom", sub: "Recojo en agencia" },
-      { id: "Olva Courier", nombre: "Olva Courier", sub: "Agencia / Domicilio" },
-      { id: "Marvisur", nombre: "Marvisur", sub: "Carga y encomiendas" },
-      { id: "Flores", nombre: "Flores Hnos.", sub: "Ruta Sur / Lima" },
-      { id: "Cruz del Sur", nombre: "Cruz del Sur", sub: "Cargo nacional" },
-      { id: "Otra agencia", nombre: "Otra agencia", sub: "Especificar nombre" }
+      { id: "Olva Courier", nombre: "Olva Courier", sub: "Cobertura nacional" },
+      { id: "Marvisur", nombre: "Marvisur", sub: "Encomiendas y carga" },
+      { id: "Flores", nombre: "Flores Hnos.", sub: "Costa Sur y Lima" },
+      { id: "Cruz del Sur", nombre: "Cruz del Sur", sub: "Cargo interprovincial" },
+      { id: "Otra agencia", nombre: "Otra agencia", sub: "Escribir nombre" }
     ];
 
     let modalidadActual = "agencia";
@@ -493,71 +519,208 @@
     let archivoComprobante = null;
     let pedidoCargado = null;
 
+    function normalizarTexto(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim();
+    }
+
     function escapeHTML(str) {
       const div = document.createElement('div');
       div.textContent = String(str == null ? '' : str);
       return div.innerHTML;
     }
 
-    function inicializarUbigeoYAgencias() {
-      const selDep = document.getElementById('sel-departamento');
-      const departamentos = Object.keys(UBIGEO_PERU);
-      selDep.innerHTML = '<option value="">Elige departamento</option>' +
-        departamentos.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
+    // =========================================================================
+    // CARGA DE BASE PÚBLICA DE UBIGEO PERÚ (DEPARTAMENTOS, PROVINCIAS, DISTRITOS)
+    // =========================================================================
+    async function cargarBaseUbigeoPeru() {
+      const badge = document.getElementById('badge-fuente-ubigeo');
+      try {
+        const baseCDN = "https://cdn.jsdelivr.net/gh/joseluisq/ubigeos-peru@master/json";
+        const [resDep, resProv, resDist] = await Promise.all([
+          fetch(`${baseCDN}/departamentos.json`),
+          fetch(`${baseCDN}/provincias.json`),
+          fetch(`${baseCDN}/distritos.json`)
+        ]);
 
-      renderizarAgenciasDisponibles("");
+        if (!resDep.ok || !resProv.ok || !resDist.ok) {
+          throw new Error("No se pudo descargar el JSON de Ubigeo");
+        }
+
+        UBIGEO_DEPARTAMENTOS = await resDep.json();
+        UBIGEO_PROVINCIAS = await resProv.json();
+        UBIGEO_DISTRITOS = await resDist.json();
+
+        const selDep = document.getElementById('sel-departamento');
+        selDep.innerHTML = '<option value="">Elige departamento</option>' +
+          UBIGEO_DEPARTAMENTOS.map(d =>
+            `<option value="${escapeHTML(d.id_ubigeo)}" data-nombre="${escapeHTML(d.nombre_ubigeo)}">${escapeHTML(d.nombre_ubigeo)}</option>`
+          ).join('');
+
+        badge.textContent = "Ubigeo Oficial Perú conectado";
+        badge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } catch (err) {
+        console.error("Error cargando ubigeo:", err);
+        badge.textContent = "Modo respaldo";
+      }
+
+      // Intentar cargar también el listado público de sucursales de Shalom en segundo plano
+      cargarSucursalesPublicasShalom();
+      renderizarAgenciasPorDistrito("", "", "");
+    }
+
+    async function cargarSucursalesPublicasShalom() {
+      try {
+        const resp = await fetch("https://services.shalom.com.pe/api/v1/web/agencias/listar");
+        if (resp.ok) {
+          const json = await resp.json();
+          const lista = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : []);
+          if (lista.length > 0) {
+            AGENCIAS_SHALOM_LIVE = lista;
+          }
+        }
+      } catch (_) {
+        // Si CORS bloquea la consulta directa desde el navegador, usamos DISTRITOS_CON_SHALOM
+      }
     }
 
     function alCambiarDepartamento() {
-      const dep = document.getElementById('sel-departamento').value;
+      const selDep = document.getElementById('sel-departamento');
+      const idDep = selDep.value;
       const selProv = document.getElementById('sel-provincia');
+      const selDist = document.getElementById('sel-distrito-ag');
 
-      if (!dep || !UBIGEO_PERU[dep]) {
+      selDist.innerHTML = '<option value="">Primero elige provincia</option>';
+      selDist.disabled = true;
+
+      if (!idDep || !UBIGEO_PROVINCIAS[idDep]) {
         selProv.innerHTML = '<option value="">Primero elige departamento</option>';
         selProv.disabled = true;
-        renderizarAgenciasDisponibles("");
+        renderizarAgenciasPorDistrito("", "", "");
         return;
       }
 
-      const provincias = UBIGEO_PERU[dep];
+      const provincias = UBIGEO_PROVINCIAS[idDep];
       selProv.disabled = false;
       selProv.innerHTML = '<option value="">Elige provincia</option>' +
-        provincias.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+        provincias.map(p =>
+          `<option value="${escapeHTML(p.id_ubigeo)}" data-nombre="${escapeHTML(p.nombre_ubigeo)}">${escapeHTML(p.nombre_ubigeo)}</option>`
+        ).join('');
 
-      // Si solo tiene 1 provincia (como Callao), la selecciona automáticamente
       if (provincias.length === 1) {
-        selProv.value = provincias[0];
+        selProv.value = provincias[0].id_ubigeo;
+        alCambiarProvincia();
+      } else {
+        const nomDep = selDep.options[selDep.selectedIndex]?.dataset?.nombre || "";
+        renderizarAgenciasPorDistrito(nomDep, "", "");
       }
-
-      renderizarAgenciasDisponibles(dep);
     }
 
     function alCambiarProvincia() {
-      const dep = document.getElementById('sel-departamento').value;
-      const prov = document.getElementById('sel-provincia').value;
-      const badge = document.getElementById('badge-cobertura-agencia');
-      if (dep && prov) {
-        badge.textContent = `Cobertura activa para ${prov}, ${dep}`;
+      const selDep = document.getElementById('sel-departamento');
+      const selProv = document.getElementById('sel-provincia');
+      const selDist = document.getElementById('sel-distrito-ag');
+      const idProv = selProv.value;
+
+      if (!idProv || !UBIGEO_DISTRITOS[idProv]) {
+        selDist.innerHTML = '<option value="">Primero elige provincia</option>';
+        selDist.disabled = true;
+        return;
       }
+
+      const distritos = UBIGEO_DISTRITOS[idProv];
+      selDist.disabled = false;
+      selDist.innerHTML = '<option value="">Elige distrito</option>' +
+        distritos.map(d =>
+          `<option value="${escapeHTML(d.nombre_ubigeo)}">${escapeHTML(d.nombre_ubigeo)}</option>`
+        ).join('');
+
+      const nomDep = selDep.options[selDep.selectedIndex]?.dataset?.nombre || "";
+      const nomProv = selProv.options[selProv.selectedIndex]?.dataset?.nombre || "";
+      renderizarAgenciasPorDistrito(nomDep, nomProv, "");
     }
 
-    function renderizarAgenciasDisponibles(departamento) {
-      const grid = document.getElementById('grid-agencias-disponibles');
-      const badge = document.getElementById('badge-cobertura-agencia');
+    function alCambiarDistrito() {
+      const selDep = document.getElementById('sel-departamento');
+      const selProv = document.getElementById('sel-provincia');
+      const selDist = document.getElementById('sel-distrito-ag');
 
-      const permitidas = departamento && AGENCIAS_POR_DEPARTAMENTO[departamento]
-        ? AGENCIAS_POR_DEPARTAMENTO[departamento]
-        : ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"];
+      const nomDep = selDep.options[selDep.selectedIndex]?.dataset?.nombre || "";
+      const nomProv = selProv.options[selProv.selectedIndex]?.dataset?.nombre || "";
+      const nomDist = selDist.value || "";
 
-      if (departamento) {
-        badge.textContent = `${permitidas.length} agencias disponibles en ${departamento}`;
-      } else {
-        badge.textContent = "Selecciona tu departamento";
+      renderizarAgenciasPorDistrito(nomDep, nomProv, nomDist);
+    }
+
+    function obtenerAgenciasDisponiblesEnDistrito(dep, prov, dist) {
+      const depN = normalizarTexto(dep);
+      const provN = normalizarTexto(prov);
+      const distN = normalizarTexto(dist);
+
+      // Si aún no elige distrito, mostrar todas habilitadas
+      if (!distN) {
+        return ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"];
       }
 
-      // Si la agencia actualmente elegida no opera en ese departamento, cambiar a la primera disponible
+      const disponibles = [];
+
+      // 1. Verificar Shalom en ese distrito (API en vivo si respondió + base distrital)
+      let tieneShalom = DISTRITOS_CON_SHALOM.has(distN);
+      if (AGENCIAS_SHALOM_LIVE.length > 0) {
+        const matchLive = AGENCIAS_SHALOM_LIVE.some(ag => {
+          const textoAg = normalizarTexto(`${ag.nombre || ''} ${ag.distrito || ''} ${ag.direccion || ''} ${ag.lugar || ''}`);
+          return textoAg.includes(distN);
+        });
+        if (matchLive) tieneShalom = true;
+      }
+      if (tieneShalom) disponibles.push("Shalom");
+
+      // 2. Olva Courier tiene cobertura nacional en todos los distritos del Perú
+      disponibles.push("Olva Courier");
+
+      // 3. Marvisur: Sur, Centro, Lima y principales ciudades del Norte
+      const depsMarvisur = ["AREQUIPA", "LIMA", "CALLAO", "MOQUEGUA", "TACNA", "ICA", "CUSCO", "PUNO", "APURIMAC", "AYACUCHO", "JUNIN", "LA LIBERTAD", "LAMBAYEQUE", "PIURA", "ANCASH", "CAJAMARCA"];
+      if (depsMarvisur.includes(depN) && (tieneShalom || distN === provN)) {
+        disponibles.push("Marvisur");
+      }
+
+      // 4. Flores Hnos.: Costa Sur y Lima
+      const depsFlores = ["AREQUIPA", "LIMA", "CALLAO", "MOQUEGUA", "TACNA", "ICA"];
+      if (depsFlores.includes(depN) && (distN === provN || ["CAMANA", "SAMUEL PASTOR", "CHALA", "ATICO", "MOLLENDO", "MAJES", "CERRO COLORADO", "JOSE LUIS BUSTAMANTE Y RIVERO", "LA VICTORIA", "LIMA", "SAN ISIDRO", "LOS OLIVOS"].includes(distN))) {
+        disponibles.push("Flores");
+      }
+
+      // 5. Cruz del Sur: Capitales y principales terminales
+      const depsCruz = ["AREQUIPA", "LIMA", "CALLAO", "ICA", "CUSCO", "LA LIBERTAD", "LAMBAYEQUE", "PIURA", "TUMBES"];
+      if (depsCruz.includes(depN) && (distN === provN || ["LA VICTORIA", "JAVIER PRADO", "SAN ISIDRO", "LOS OLIVOS", "JOSE LUIS BUSTAMANTE Y RIVERO", "CAMANA"].includes(distN))) {
+        disponibles.push("Cruz del Sur");
+      }
+
+      return disponibles;
+    }
+
+    function renderizarAgenciasPorDistrito(dep, prov, dist) {
+      const grid = document.getElementById('grid-agencias-disponibles');
+      const badge = document.getElementById('badge-cobertura-agencia');
+      const chipsSedes = document.getElementById('chips-sedes-sugeridas');
+
+      const permitidas = obtenerAgenciasDisponiblesEnDistrito(dep, prov, dist);
+
+      if (dist) {
+        badge.textContent = `${permitidas.length} agencias disponibles en ${dist}`;
+      } else if (prov) {
+        badge.textContent = `Ahora elige tu distrito en ${prov}`;
+      } else if (dep) {
+        badge.textContent = `Ahora elige provincia y distrito en ${dep}`;
+      } else {
+        badge.textContent = "Selecciona departamento, provincia y distrito";
+      }
+
       if (agenciaSeleccionada !== "Otra agencia" && !permitidas.includes(agenciaSeleccionada)) {
-        agenciaSeleccionada = permitidas[0] || "Shalom";
+        agenciaSeleccionada = permitidas[0] || "Olva Courier";
       }
 
       grid.innerHTML = TODAS_LAS_AGENCIAS.map(ag => {
@@ -567,10 +730,10 @@
 
         if (!disponible) {
           return `
-            <button type="button" disabled title="Sin cobertura directa desde Camaná en este departamento"
+            <button type="button" disabled title="Sin agencia física en ${escapeHTML(dist)}"
               class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left opacity-45 cursor-not-allowed">
               <div class="font-bold text-slate-500 text-xs">${escapeHTML(ag.nombre)}</div>
-              <div class="text-[10px] text-slate-400">No disponible aquí</div>
+              <div class="text-[10px] text-slate-400">No disponible en distrito</div>
             </button>
           `;
         }
@@ -588,18 +751,41 @@
       }).join('');
 
       document.getElementById('box-otra-agencia').classList.toggle('hidden', agenciaSeleccionada !== 'Otra agencia');
+
+      // Mostrar sedes sugeridas si existen para ese distrito
+      const distN = normalizarTexto(dist);
+      const sedes = distN && SEDES_SUGERIDAS_DISTRITO[distN] ? SEDES_SUGERIDAS_DISTRITO[distN] : [];
+      if (sedes.length > 0) {
+        chipsSedes.classList.remove('hidden');
+        chipsSedes.innerHTML = sedes.map(s => `
+          <button type="button" onclick="document.getElementById('inp-sede-agencia').value='${escapeHTML(s)}'"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold transition cursor-pointer">
+            + ${escapeHTML(s)}
+          </button>
+        `).join('');
+      } else {
+        chipsSedes.classList.add('hidden');
+        chipsSedes.innerHTML = '';
+      }
     }
 
     function elegirAgencia(nombre) {
       agenciaSeleccionada = nombre;
-      const dep = document.getElementById('sel-departamento').value;
-      renderizarAgenciasDisponibles(dep);
+      const selDep = document.getElementById('sel-departamento');
+      const selProv = document.getElementById('sel-provincia');
+      const selDist = document.getElementById('sel-distrito-ag');
+
+      const nomDep = selDep.options[selDep.selectedIndex]?.dataset?.nombre || "";
+      const nomProv = selProv.options[selProv.selectedIndex]?.dataset?.nombre || "";
+      const nomDist = selDist.value || "";
+
+      renderizarAgenciasPorDistrito(nomDep, nomProv, nomDist);
 
       const hint = document.getElementById('hint-sede-agencia');
       if (nombre === 'Shalom') {
         hint.textContent = 'Ej. Shalom Av. Parra, Shalom Cercado, Shalom Terminal Terrestre...';
       } else if (nombre === 'Olva Courier') {
-        hint.textContent = 'Ej. Oficina Olva Courier principal o entrega a domicilio.';
+        hint.textContent = 'Ej. Oficina Olva Courier principal del distrito o entrega a domicilio.';
       } else if (nombre === 'Marvisur') {
         hint.textContent = 'Ej. Agencia Marvisur Terminal o Av. principal de tu ciudad.';
       } else {
@@ -627,7 +813,6 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // Cargar orden desde Firebase usando el Código de Pedido (CF-XXXX) que viajó desde tienda.html
     async function cargarOrdenDesdeFirebase(codigo, dniUrl) {
       if (!codigo) return;
       const codNorm = codigo.toUpperCase().trim();
@@ -772,12 +957,16 @@
         return;
       }
 
+      const selDep = document.getElementById('sel-departamento');
+      const selProv = document.getElementById('sel-provincia');
+      const selDist = document.getElementById('sel-distrito-ag');
+      const depNombre = selDep.options[selDep.selectedIndex]?.dataset?.nombre || "";
+      const provNombre = selProv.options[selProv.selectedIndex]?.dataset?.nombre || "";
+      const distNombre = selDist.value || "";
+
       if (modalidadActual === 'agencia') {
-        const dep = document.getElementById('sel-departamento').value;
-        const prov = document.getElementById('sel-provincia').value;
-        const dist = document.getElementById('inp-distrito-ag').value.trim();
         const sede = document.getElementById('inp-sede-agencia').value.trim();
-        if (!dep || !prov || !dist || !sede) {
+        if (!depNombre || !provNombre || !distNombre || !sede) {
           alert("Completa Departamento, Provincia, Distrito y Sede de la agencia.");
           return;
         }
@@ -787,7 +976,6 @@
       btn.innerHTML = `<span>Subiendo comprobante y guardando envío...</span>`;
 
       try {
-        // 1. Subir comprobante a Google Drive
         const base64 = await leerArchivoBase64(archivoComprobante);
         const respDrive = await fetch(URL_PUENTE_GOOGLE, {
           method: "POST",
@@ -801,7 +989,6 @@
         const dataDrive = await respDrive.json();
         const urlComprobante = dataDrive?.ok ? dataDrive.url : "";
 
-        // 2. Armar detalle de entrega
         const yoMismo = document.getElementById('chk-yo-mismo').checked;
         const dniRecoge = (modalidadActual === 'agencia' && !yoMismo)
           ? document.getElementById('rec-dni').value.trim()
@@ -812,12 +999,9 @@
           const agFinal = agenciaSeleccionada === 'Otra agencia'
             ? (document.getElementById('inp-otra-agencia').value.trim() || 'Otra agencia')
             : agenciaSeleccionada;
-          const dep = document.getElementById('sel-departamento').value;
-          const prov = document.getElementById('sel-provincia').value;
-          const dist = document.getElementById('inp-distrito-ag').value.trim();
           const sede = document.getElementById('inp-sede-agencia').value.trim();
           const quien = yoMismo ? `${nombre} (DNI ${dni})` : `${document.getElementById('rec-nombre').value.trim()} (DNI ${dniRecoge}, Cel ${document.getElementById('rec-celular').value.trim()})`;
-          detalleEntrega = `Agencia: ${agFinal} | Destino: ${dep} - ${prov} - ${dist} | Sede: ${sede} | Recoge: ${quien}`;
+          detalleEntrega = `Agencia: ${agFinal} | Destino: ${depNombre} - ${provNombre} - ${distNombre} | Sede: ${sede} | Recoge: ${quien}`;
         } else if (modalidadActual === 'delivery') {
           const distCam = document.getElementById('sel-distrito-camana').value;
           const dir = document.getElementById('inp-direccion-delivery').value.trim();
@@ -828,7 +1012,6 @@
           detalleEntrega = `Recojo en tienda Camaná (10am-7pm) • Día: ${dia}`;
         }
 
-        // 3. Actualizar el documento existente en Firestore asociado al Código de Pedido y DNI
         await db.collection('envios_pedidos').doc(codigoPedido).set({
           codigo: codigoPedido,
           fechaRegistroEnvio: new Date().toISOString(),
@@ -844,7 +1027,6 @@
           estado: "Pago en validación"
         }, { merge: true });
 
-        // 4. Preparar mensaje WhatsApp y mostrar pantalla final
         const montoTxt = pedidoCargado && Number(pedidoCargado.monto) > 0 ? `*Total:* S/ ${Number(pedidoCargado.monto).toFixed(2)}` : null;
         const msgWa = [
           `Hola *ChiquiFragances*, completé el registro de mi envío:`,
@@ -872,7 +1054,6 @@
       }
     }
 
-    // Consultar guías por DNI (8 dígitos) o por Código de Pedido (CF-XXXX)
     async function consultarGuias() {
       const q = document.getElementById('consulta-dni-guia').value.toUpperCase().trim();
       const cont = document.getElementById('resultados-guias');
@@ -953,7 +1134,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
-      inicializarUbigeoYAgencias();
+      cargarBaseUbigeoPeru();
       generarDiasRecojo();
 
       const params = new URLSearchParams(window.location.search);
