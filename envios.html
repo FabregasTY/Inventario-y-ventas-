@@ -74,7 +74,7 @@
           </span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 pt-1">Tus datos se registraron</h2>
           <p class="text-xs sm:text-sm text-slate-500">Tu número de pedido asociado a tu DNI es:</p>
-          <div id="exito-codigo" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider tabular-nums py-1">CF-0000</div>
+          <div id="exito-codigo" class="text-2xl sm:text-3xl font-black text-emerald-700 tracking-wider tabular-nums py-1">CF-0001</div>
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2">
@@ -114,7 +114,7 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Código de pedido *</label>
               <div class="flex gap-1.5">
-                <input type="text" id="inp-codigo-pedido" required placeholder="CF-0000"
+                <input type="text" id="inp-codigo-pedido" required placeholder="CF-0001"
                   class="w-full px-3 py-2.5 text-sm font-black uppercase tracking-wider text-emerald-800 bg-emerald-50/60 rounded-xl border border-emerald-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
                 <button type="button" onclick="cargarPedidoPorCodigoODni()" title="Buscar pedido"
                   class="px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">
@@ -229,66 +229,28 @@
           </div>
         </div>
 
-        <!-- PASO 3A: AGENCIA Y DESTINO -->
+        <!-- PASO 3A: DESTINO Y AGENCIAS DISPONIBLES -->
         <div id="bloque-agencia-destino" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Agencia y destino</h3>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Destino y agencia disponible</h3>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Elige una agencia *</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button type="button" onclick="elegirAgencia('Shalom')" id="ag-Shalom" class="btn-agencia py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold cursor-pointer">Shalom</button>
-              <button type="button" onclick="elegirAgencia('Olva Courier')" id="ag-Olva Courier" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Olva Courier</button>
-              <button type="button" onclick="elegirAgencia('Marvisur')" id="ag-Marvisur" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Marvisur</button>
-              <button type="button" onclick="elegirAgencia('Otra agencia')" id="ag-Otra agencia" class="btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Otra agencia</button>
-            </div>
-          </div>
-
-          <div id="box-otra-agencia" class="hidden">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué agencia? *</label>
-            <input type="text" id="inp-otra-agencia" placeholder="Escribe el nombre de la agencia"
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
-            <p class="mt-1 text-[11px] text-amber-700">Enviar por otra agencia puede tener un costo extra. Te lo confirmaremos por WhatsApp.</p>
-          </div>
-
+          <!-- Ubigeo Encadenado: Departamento -> Provincia -> Distrito -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Departamento *</label>
-              <select id="sel-departamento" class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <select id="sel-departamento" onchange="alCambiarDepartamento()"
+                class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option value="">Elige departamento</option>
-                <option value="Arequipa">Arequipa</option>
-                <option value="Lima">Lima</option>
-                <option value="Callao">Callao</option>
-                <option value="Amazonas">Amazonas</option>
-                <option value="Áncash">Áncash</option>
-                <option value="Apurímac">Apurímac</option>
-                <option value="Ayacucho">Ayacucho</option>
-                <option value="Cajamarca">Cajamarca</option>
-                <option value="Cusco">Cusco</option>
-                <option value="Huancavelica">Huancavelica</option>
-                <option value="Huánuco">Huánuco</option>
-                <option value="Ica">Ica</option>
-                <option value="Junín">Junín</option>
-                <option value="La Libertad">La Libertad</option>
-                <option value="Lambayeque">Lambayeque</option>
-                <option value="Loreto">Loreto</option>
-                <option value="Madre de Dios">Madre de Dios</option>
-                <option value="Moquegua">Moquegua</option>
-                <option value="Pasco">Pasco</option>
-                <option value="Piura">Piura</option>
-                <option value="Puno">Puno</option>
-                <option value="San Martín">San Martín</option>
-                <option value="Tacna">Tacna</option>
-                <option value="Tumbes">Tumbes</option>
-                <option value="Ucayali">Ucayali</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Provincia *</label>
-              <input type="text" id="inp-provincia" placeholder="Ej. Arequipa, Lima..."
-                class="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              <select id="sel-provincia" onchange="alCambiarProvincia()" disabled
+                class="w-full px-3 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 bg-white disabled:bg-slate-100 disabled:text-slate-400 focus:ring-2 focus:ring-emerald-500 outline-none">
+                <option value="">Primero elige departamento</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Distrito *</label>
@@ -297,10 +259,27 @@
             </div>
           </div>
 
+          <!-- Agencias Disponibles según el destino elegido -->
+          <div class="space-y-2 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <label class="block text-xs font-semibold text-slate-600">Agencias disponibles para este destino *</label>
+              <span id="badge-cobertura-agencia" class="text-[11px] font-semibold text-emerald-700">Selecciona tu departamento</span>
+            </div>
+            <div id="grid-agencias-disponibles" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="box-otra-agencia" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué agencia prefieres? *</label>
+            <input type="text" id="inp-otra-agencia" placeholder="Escribe el nombre de la agencia (ej. Palomino, Civa, Móvil Bus...)"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p class="mt-1 text-[11px] text-amber-700">Enviar por otra agencia fuera de las principales puede tener un costo extra. Te lo confirmaremos por WhatsApp.</p>
+          </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre o dirección de la sede de la agencia *</label>
-            <input type="text" id="inp-sede-agencia" placeholder="Ej. Agencia Shalom Av. Parra / Terminal..."
+            <input type="text" id="inp-sede-agencia" placeholder="Ej. Agencia Shalom Av. Parra / Terminal / Cercado..."
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            <p id="hint-sede-agencia" class="mt-1 text-[11px] text-slate-400">Indica la oficina o terminal donde recogerás tu paquete.</p>
           </div>
         </div>
 
@@ -395,7 +374,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
         <div class="space-y-1">
           <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Consulta el estado de tu envío</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Ingresa tu <strong>DNI (8 dígitos)</strong> o tu <strong>Código de Pedido (ej. CF-1234)</strong>.</p>
+          <p class="text-xs sm:text-sm text-slate-500">Ingresa tu <strong>DNI (8 dígitos)</strong> o tu <strong>Código de Pedido (ej. CF-0001)</strong>.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -440,6 +419,75 @@
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG_FIJA);
     const db = firebase.firestore();
 
+    // =========================================================================
+    // BASE DE DATOS DE UBIGEO PERÚ (DEPARTAMENTOS -> PROVINCIAS) Y AGENCIAS
+    // =========================================================================
+    const UBIGEO_PERU = {
+      "Arequipa": ["Arequipa", "Camaná", "Caravelí", "Castilla", "Caylloma", "Condesuyos", "Islay", "La Unión"],
+      "Lima": ["Lima", "Barranca", "Cajatambo", "Canta", "Cañete", "Huaral", "Huarochirí", "Huaura", "Oyón", "Yauyos"],
+      "Callao": ["Callao"],
+      "Amazonas": ["Chachapoyas", "Bagua", "Bongará", "Condorcanqui", "Luya", "Rodríguez de Mendoza", "Utcubamba"],
+      "Áncash": ["Huaraz", "Aija", "Antonio Raymondi", "Asunción", "Bolognesi", "Carhuaz", "Carlos Fermín Fitzcarrald", "Casma", "Corongo", "Huari", "Huarmey", "Huaylas", "Mariscal Luzuriaga", "Ocros", "Pallasca", "Pomabamba", "Recuay", "Santa", "Sihuas", "Yungay"],
+      "Apurímac": ["Abancay", "Andahuaylas", "Antabamba", "Aymaraes", "Cotabambas", "Chincheros", "Grau"],
+      "Ayacucho": ["Huamanga", "Cangallo", "Huanca Sancos", "Huanta", "La Mar", "Lucanas", "Parinacochas", "Páucar del Sara Sara", "Sucre", "Víctor Fajardo", "Vilcas Huamán"],
+      "Cajamarca": ["Cajamarca", "Cajabamba", "Celendín", "Chota", "Contumazá", "Cutervo", "Hualgayoc", "Jaén", "San Ignacio", "San Marcos", "San Miguel", "San Pablo", "Santa Cruz"],
+      "Cusco": ["Cusco", "Acomayo", "Anta", "Calca", "Canas", "Canchis", "Chumbivilcas", "Espinar", "La Convención", "Paruro", "Paucartambo", "Quispicanchi", "Urubamba"],
+      "Huancavelica": ["Huancavelica", "Acobamba", "Angaraes", "Castrovirreyna", "Churcampa", "Huaytará", "Tayacaja"],
+      "Huánuco": ["Huánuco", "Ambo", "Dos de Mayo", "Huacaybamba", "Huamalíes", "Leoncio Prado", "Marañón", "Pachitea", "Puerto Inca", "Lauricocha", "Yarowilca"],
+      "Ica": ["Ica", "Chincha", "Nasca", "Palpa", "Pisco"],
+      "Junín": ["Huancayo", "Concepción", "Chanchamayo", "Jauja", "Junín", "Satipo", "Tarma", "Yauli", "Chupaca"],
+      "La Libertad": ["Trujillo", "Ascope", "Bolívar", "Chepén", "Julcán", "Otuzco", "Pacasmayo", "Pataz", "Sánchez Carrión", "Santiago de Chuco", "Gran Chimú", "Virú"],
+      "Lambayeque": ["Chiclayo", "Ferreñafe", "Lambayeque"],
+      "Loreto": ["Maynas", "Alto Amazonas", "Loreto", "Mariscal Ramón Castilla", "Requena", "Ucayali", "Datem del Marañón", "Putumayo"],
+      "Madre de Dios": ["Tambopata", "Manu", "Tahuamanu"],
+      "Moquegua": ["Mariscal Nieto", "General Sánchez Cerro", "Ilo"],
+      "Pasco": ["Pasco", "Daniel Alcides Carrión", "Oxapampa"],
+      "Piura": ["Piura", "Ayabaca", "Huancabamba", "Morropón", "Paita", "Sullana", "Talara", "Sechura"],
+      "Puno": ["Puno", "Azángaro", "Carabaya", "Chucuito", "El Collao", "Huancané", "Lampa", "Melgar", "Moho", "San Antonio de Putina", "San Román", "Sandia", "Yunguyo"],
+      "San Martín": ["Moyobamba", "Bellavista", "El Dorado", "Huallaga", "Lamas", "Mariscal Cáceres", "Picota", "Rioja", "San Martín", "Tocache"],
+      "Tacna": ["Tacna", "Candarave", "Jorge Basadre", "Tarata"],
+      "Tumbes": ["Tumbes", "Contralmirante Villar", "Zarumilla"],
+      "Ucayali": ["Coronel Portillo", "Atalaya", "Padre Abad", "Purús"]
+    };
+
+    // Cobertura de agencias desde Camaná (Arequipa) hacia cada departamento
+    const AGENCIAS_POR_DEPARTAMENTO = {
+      "Arequipa": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
+      "Lima": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
+      "Callao": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
+      "Moquegua": ["Shalom", "Olva Courier", "Marvisur", "Flores"],
+      "Tacna": ["Shalom", "Olva Courier", "Marvisur", "Flores"],
+      "Ica": ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"],
+      "Cusco": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
+      "Puno": ["Shalom", "Olva Courier", "Marvisur"],
+      "Apurímac": ["Shalom", "Olva Courier", "Marvisur"],
+      "Ayacucho": ["Shalom", "Olva Courier", "Marvisur"],
+      "Junín": ["Shalom", "Olva Courier", "Marvisur"],
+      "La Libertad": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
+      "Lambayeque": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
+      "Piura": ["Shalom", "Olva Courier", "Marvisur", "Cruz del Sur"],
+      "Áncash": ["Shalom", "Olva Courier", "Marvisur"],
+      "Cajamarca": ["Shalom", "Olva Courier", "Marvisur"],
+      "Huánuco": ["Shalom", "Olva Courier"],
+      "Pasco": ["Shalom", "Olva Courier"],
+      "Huancavelica": ["Shalom", "Olva Courier"],
+      "San Martín": ["Shalom", "Olva Courier"],
+      "Ucayali": ["Shalom", "Olva Courier"],
+      "Madre de Dios": ["Shalom", "Olva Courier"],
+      "Tumbes": ["Shalom", "Olva Courier", "Cruz del Sur"],
+      "Amazonas": ["Shalom", "Olva Courier"],
+      "Loreto": ["Olva Courier", "Shalom"]
+    };
+
+    const TODAS_LAS_AGENCIAS = [
+      { id: "Shalom", nombre: "Shalom", sub: "Recojo en agencia" },
+      { id: "Olva Courier", nombre: "Olva Courier", sub: "Agencia / Domicilio" },
+      { id: "Marvisur", nombre: "Marvisur", sub: "Carga y encomiendas" },
+      { id: "Flores", nombre: "Flores Hnos.", sub: "Ruta Sur / Lima" },
+      { id: "Cruz del Sur", nombre: "Cruz del Sur", sub: "Cargo nacional" },
+      { id: "Otra agencia", nombre: "Otra agencia", sub: "Especificar nombre" }
+    ];
+
     let modalidadActual = "agencia";
     let agenciaSeleccionada = "Shalom";
     let archivoComprobante = null;
@@ -449,6 +497,114 @@
       const div = document.createElement('div');
       div.textContent = String(str == null ? '' : str);
       return div.innerHTML;
+    }
+
+    function inicializarUbigeoYAgencias() {
+      const selDep = document.getElementById('sel-departamento');
+      const departamentos = Object.keys(UBIGEO_PERU);
+      selDep.innerHTML = '<option value="">Elige departamento</option>' +
+        departamentos.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
+
+      renderizarAgenciasDisponibles("");
+    }
+
+    function alCambiarDepartamento() {
+      const dep = document.getElementById('sel-departamento').value;
+      const selProv = document.getElementById('sel-provincia');
+
+      if (!dep || !UBIGEO_PERU[dep]) {
+        selProv.innerHTML = '<option value="">Primero elige departamento</option>';
+        selProv.disabled = true;
+        renderizarAgenciasDisponibles("");
+        return;
+      }
+
+      const provincias = UBIGEO_PERU[dep];
+      selProv.disabled = false;
+      selProv.innerHTML = '<option value="">Elige provincia</option>' +
+        provincias.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+
+      // Si solo tiene 1 provincia (como Callao), la selecciona automáticamente
+      if (provincias.length === 1) {
+        selProv.value = provincias[0];
+      }
+
+      renderizarAgenciasDisponibles(dep);
+    }
+
+    function alCambiarProvincia() {
+      const dep = document.getElementById('sel-departamento').value;
+      const prov = document.getElementById('sel-provincia').value;
+      const badge = document.getElementById('badge-cobertura-agencia');
+      if (dep && prov) {
+        badge.textContent = `Cobertura activa para ${prov}, ${dep}`;
+      }
+    }
+
+    function renderizarAgenciasDisponibles(departamento) {
+      const grid = document.getElementById('grid-agencias-disponibles');
+      const badge = document.getElementById('badge-cobertura-agencia');
+
+      const permitidas = departamento && AGENCIAS_POR_DEPARTAMENTO[departamento]
+        ? AGENCIAS_POR_DEPARTAMENTO[departamento]
+        : ["Shalom", "Olva Courier", "Marvisur", "Flores", "Cruz del Sur"];
+
+      if (departamento) {
+        badge.textContent = `${permitidas.length} agencias disponibles en ${departamento}`;
+      } else {
+        badge.textContent = "Selecciona tu departamento";
+      }
+
+      // Si la agencia actualmente elegida no opera en ese departamento, cambiar a la primera disponible
+      if (agenciaSeleccionada !== "Otra agencia" && !permitidas.includes(agenciaSeleccionada)) {
+        agenciaSeleccionada = permitidas[0] || "Shalom";
+      }
+
+      grid.innerHTML = TODAS_LAS_AGENCIAS.map(ag => {
+        const esOtra = ag.id === "Otra agencia";
+        const disponible = esOtra || permitidas.includes(ag.id);
+        const activa = agenciaSeleccionada === ag.id;
+
+        if (!disponible) {
+          return `
+            <button type="button" disabled title="Sin cobertura directa desde Camaná en este departamento"
+              class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left opacity-45 cursor-not-allowed">
+              <div class="font-bold text-slate-500 text-xs">${escapeHTML(ag.nombre)}</div>
+              <div class="text-[10px] text-slate-400">No disponible aquí</div>
+            </button>
+          `;
+        }
+
+        return `
+          <button type="button" onclick="elegirAgencia('${escapeHTML(ag.id)}')" id="ag-${escapeHTML(ag.id)}"
+            class="btn-agencia p-2.5 rounded-xl border text-left transition cursor-pointer ${activa ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950' : 'border-slate-200 bg-white hover:border-slate-300 text-slate-800'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs">${escapeHTML(ag.nombre)}</span>
+              ${activa ? '<span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>' : ''}
+            </div>
+            <div class="text-[10px] ${activa ? 'text-emerald-700 font-medium' : 'text-slate-400'}">${escapeHTML(ag.sub)}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('box-otra-agencia').classList.toggle('hidden', agenciaSeleccionada !== 'Otra agencia');
+    }
+
+    function elegirAgencia(nombre) {
+      agenciaSeleccionada = nombre;
+      const dep = document.getElementById('sel-departamento').value;
+      renderizarAgenciasDisponibles(dep);
+
+      const hint = document.getElementById('hint-sede-agencia');
+      if (nombre === 'Shalom') {
+        hint.textContent = 'Ej. Shalom Av. Parra, Shalom Cercado, Shalom Terminal Terrestre...';
+      } else if (nombre === 'Olva Courier') {
+        hint.textContent = 'Ej. Oficina Olva Courier principal o entrega a domicilio.';
+      } else if (nombre === 'Marvisur') {
+        hint.textContent = 'Ej. Agencia Marvisur Terminal o Av. principal de tu ciudad.';
+      } else {
+        hint.textContent = 'Indica la oficina o terminal donde recogerás tu paquete.';
+      }
     }
 
     function cambiarPestana(tab) {
@@ -542,18 +698,6 @@
       document.getElementById('campos-tercero').classList.toggle('hidden', yoMismo);
     }
 
-    function elegirAgencia(nombre) {
-      agenciaSeleccionada = nombre;
-      document.querySelectorAll('.btn-agencia').forEach(btn => {
-        if (btn.id === `ag-${nombre}`) {
-          btn.className = "btn-agencia py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold cursor-pointer";
-        } else {
-          btn.className = "btn-agencia py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer";
-        }
-      });
-      document.getElementById('box-otra-agencia').classList.toggle('hidden', nombre !== 'Otra agencia');
-    }
-
     function generarDiasRecojo() {
       const grid = document.getElementById('grid-dias-recojo');
       const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -628,6 +772,17 @@
         return;
       }
 
+      if (modalidadActual === 'agencia') {
+        const dep = document.getElementById('sel-departamento').value;
+        const prov = document.getElementById('sel-provincia').value;
+        const dist = document.getElementById('inp-distrito-ag').value.trim();
+        const sede = document.getElementById('inp-sede-agencia').value.trim();
+        if (!dep || !prov || !dist || !sede) {
+          alert("Completa Departamento, Provincia, Distrito y Sede de la agencia.");
+          return;
+        }
+      }
+
       btn.disabled = true;
       btn.innerHTML = `<span>Subiendo comprobante y guardando envío...</span>`;
 
@@ -658,7 +813,7 @@
             ? (document.getElementById('inp-otra-agencia').value.trim() || 'Otra agencia')
             : agenciaSeleccionada;
           const dep = document.getElementById('sel-departamento').value;
-          const prov = document.getElementById('inp-provincia').value.trim();
+          const prov = document.getElementById('sel-provincia').value;
           const dist = document.getElementById('inp-distrito-ag').value.trim();
           const sede = document.getElementById('inp-sede-agencia').value.trim();
           const quien = yoMismo ? `${nombre} (DNI ${dni})` : `${document.getElementById('rec-nombre').value.trim()} (DNI ${dniRecoge}, Cel ${document.getElementById('rec-celular').value.trim()})`;
@@ -722,7 +877,7 @@
       const q = document.getElementById('consulta-dni-guia').value.toUpperCase().trim();
       const cont = document.getElementById('resultados-guias');
       if (!q) {
-        alert("Ingresa tu DNI de 8 dígitos o tu Código de Pedido (ej. CF-1234).");
+        alert("Ingresa tu DNI de 8 dígitos o tu Código de Pedido (ej. CF-0001).");
         return;
       }
 
@@ -798,6 +953,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
+      inicializarUbigeoYAgencias();
       generarDiasRecojo();
 
       const params = new URLSearchParams(window.location.search);
